@@ -26,6 +26,12 @@
         app:showAsAction="ifRoom|collapseActionView" />
 
     <item
+        android:id="@+id/item_extract_audio"
+        android:icon="@drawable/ic_music_note_24px"
+        android:title="@string/video_menu_extract_audio"
+        app:showAsAction="ifRoom|collapseActionView" />
+
+    <item
         android:visible="false"
         android:id="@+id/item_open_in_folder"
         android:icon="@drawable/folder_open_24px"

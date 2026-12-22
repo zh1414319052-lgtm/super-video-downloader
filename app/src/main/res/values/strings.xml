@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">SuperX</string>
-    <string name="browser_search_hint">Search in DuckDuckGo or enter url</string>
+    <string name="app_name">SuperX Video Downloader</string>
+    <string name="browser_search_hint">Enter video URL or search</string>
 
     <string name="title_video">Video</string>
     <string name="title_progress">Progress</string>
@@ -241,4 +241,163 @@
     <string name="advanced_guide_title">Advanced Detection Guide</string>
     <string name="advanced_guide_text">SuperX has 3 different types of video detection engines:\n\n1. Detection by URL:\nScans web page URLs directly. Ideal for websites like Facebook or TikTok where video URLs are embedded in web links.\n\n2. Regular File Detection:\nInspects network requests for direct media files like MP4, WebM, audio, etc.\n\n3. M3U8 / MPD Streaming Detection:\nDetects streaming playlists (HLS / DASH). Available in two variants:\n • youtube-dlp engine: Very stable and reliable, but slightly slower.\n • SuperX detector: New, experimental, and extremely fast (less than a second).\n\nHow to optimize for specific websites:\nBy default, all detectors are enabled. You can fine-tune them in Settings for specific sites:\n • For Facebook or TikTok (where detection works only by URL): You can turn OFF Regular file detection and M3U8/MPD detection.\n • For streaming sites (where detection works by intercepting network requests): You can turn OFF URL detection.\n • You can check Detection Logs in the menu to see which detector is finding videos, and turn off unused detectors for faster performance!</string>
     <string name="supporting_project">SuperX is built with passion to give you the ultimate downloading experience. If you love this app, please consider supporting its ongoing development, new feature enhancements, and maintenance. You can support the project using a BTC wallet (available in the \"About\" section or the GitHub README). Thank you for helping keep this project thriving!</string>
+
+    <!-- Added for full bilingual coverage and Haoke Community Edition -->
+    <string name="only_audio">Only Audio</string>
+    <string name="download_size_format">Download Size: %1$s</string>
+    <string name="stream_type_mpd_list">MPD List</string>
+    <string name="stream_type_m3u8_list">M3U8 List</string>
+    <string name="stream_type_mpd_master_list">MPD Master List</string>
+    <string name="stream_type_m3u8_master_list">M3U8 Master List</string>
+    <string name="stream_type_regular_mp4">Regular MP4 Download</string>
+    <string name="webview_disabled_message">Browser feature is disabled: WebView provider not found</string>
+    <string name="browser_unavailable_message">Browser is not available on this device</string>
+    <string name="webview_provider_unavailable">WebView provider not available.</string>
+    <string name="loading_ellipsis">Loading…</string>
+    <string name="press_back_again_to_exit">Press Back again to exit</string>
+    <string name="something_went_wrong_retry">Something went wrong, try again.</string>
+    <string name="invalid_video_url">Invalid Video URL</string>
+    <string name="malformed_video_url">Malformed Video URL</string>
+    <string name="download_only_title">Download Only</string>
+    <string name="download_only_message">This video supports only download.</string>
+    <string name="error_loading_video">Error loading video: %1$s</string>
+    <string name="download_warning_title">Download Warning</string>
+    <string name="download_warning_message">Some downloads may be corrupted in multi-thread downloading. If you experience issues, switch back to single-thread download.</string>
+    <string name="status_with_value">Status: %1$s</string>
+    <string name="adblock_empty_input_error">Name and URL cannot be empty</string>
+    <string name="adblock_download_failed_format">Failed to download list from %1$s</string>
+    <string name="never">Never</string>
+    <string name="invalid_host_or_port">Invalid host or port</string>
+    <string name="share_via">Share via</string>
+    <string name="file_operation_error">File operation failed</string>
+    <string name="download_enqueued">Enqueued</string>
+    <string name="download_starting">Starting…</string>
+    <string name="unsupported_manifest_type">Unsupported manifest type.</string>
+    <string name="recording_stopped_by_user">Recording stopped by user.</string>
+    <string name="clear_history_confirm_message">Are you sure you want to clear all browsing history?</string>
+    <string name="about_edition_notice">Community-enhanced build based on the open-source SuperX Video Downloader (GPL-3.0).</string>
+    <string name="haoke_tools_site">Haoke Tools</string>
+    <string name="open_link_failed">Unable to open link in external browser</string>
+    <string name="open_in_new_tab">Open in new tab</string>
+
+    <!-- Local Video Search, Filter, Sort & Audio Extraction -->
+    <string name="video_sort_title">Sort by</string>
+    <string name="video_sort_newest">Newest first</string>
+    <string name="video_sort_name">Name (A–Z)</string>
+    <string name="video_sort_size">Largest first</string>
+    <string name="video_search_hint">Search downloaded videos &amp; audio…</string>
+    <string name="video_filter_all">All</string>
+    <string name="video_filter_video">Videos</string>
+    <string name="video_filter_audio">Audio</string>
+    <string name="video_filter_private">Private</string>
+    <string name="video_empty_search_result">No matching files found</string>
+    <string name="video_empty_filter_result">No files in this category</string>
+    <string name="video_menu_extract_audio">Extract Audio (MP3)</string>
+    <string name="extract_audio_started">Extracting MP3 audio…</string>
+    <string name="extract_audio_success">MP3 extracted: %1$s</string>
+    <string name="extract_audio_failed">Failed to extract audio from this file</string>
+
+    <!-- Private Vault Lock -->
+    <string name="private_vault_lock_title">Private Folder Lock</string>
+    <string name="private_vault_lock_now">Lock Private Folder</string>
+    <string name="private_vault_unlock_title">Unlock Private Folder</string>
+    <string name="private_vault_unlock_subtitle">Verify identity to access private downloads</string>
+    <string name="private_vault_set_pin_title">Set Private PIN</string>
+    <string name="private_vault_enter_new_pin">Enter new PIN</string>
+    <string name="private_vault_confirm_pin">Confirm PIN</string>
+    <string name="private_vault_enter_pin">Enter PIN</string>
+    <string name="private_vault_pin_rule">Enter a 4 to 8 digit PIN</string>
+    <string name="private_vault_pin_mismatch">PINs do not match</string>
+    <string name="private_vault_pin_saved">Private folder lock enabled</string>
+    <string name="private_vault_pin_wrong">Incorrect PIN</string>
+    <string name="private_vault_use_device_lock">Use Device Lock</string>
+    <string name="private_vault_locked_toast">Private folder locked</string>
+    <string name="private_vault_unlocked_toast">Private folder unlocked</string>
+    <string name="private_vault_locked_hint">Private folder is locked. Tap the lock icon to unlock.</string>
+    <string name="private_vault_status_on">Enabled (PIN / Device Lock)</string>
+    <string name="private_vault_status_off">Off</string>
+    <string name="private_vault_change_pin">Change PIN</string>
+    <string name="private_vault_disable_lock">Disable Lock</string>
+    <string name="private_vault_verify_current_pin">Verify Current PIN</string>
+    <string name="private_vault_disabled_toast">Private folder lock disabled</string>
+
+    <!-- Built-in Player Enhancements -->
+    <string name="player_speed_default">1.0x</string>
+    <string name="player_speed_title">Playback Speed</string>
+    <string name="player_background_audio">Background Audio</string>
+    <string name="player_background_audio_on">Background Audio: ON</string>
+    <string name="player_bg_audio_active">Background audio playback active</string>
+    <string name="player_bg_audio_stop">Stop</string>
+    <string name="player_bg_audio_enabled_toast">Background audio playback enabled</string>
+    <string name="player_bg_audio_disabled_toast">Background audio playback disabled</string>
+    <string name="player_pip_mode">Picture-in-Picture</string>
+    <string name="player_pip_unavailable">Picture-in-Picture is not available on this device</string>
+    <string name="player_screen_lock">Lock Screen</string>
+    <string name="player_screen_unlock">Unlock Screen</string>
+    <string name="player_screen_locked_toast">Screen locked. Tap the lock button to unlock.</string>
+    <string name="player_screen_unlocked_toast">Screen unlocked</string>
+    <string name="player_resumed_from">Resumed from %1$s</string>
+    <string name="player_brightness_format">Brightness %1$d%%</string>
+    <string name="player_volume_format">Volume %1$d%%</string>
+    <string name="player_paused_indicator">Paused</string>
+    <string name="player_playing_indicator">Playing</string>
+
+    <!-- Home Paste & Download + Clipboard Banner -->
+    <string name="paste_and_download">Paste Link</string>
+    <string name="clipboard_link_detected">Link found in clipboard</string>
+    <string name="clipboard_parse_download">Open &amp; Detect</string>
+    <string name="paste_dialog_title">Paste Video Link</string>
+    <string name="paste_dialog_hint">Paste or enter an http(s) link</string>
+    <string name="paste_no_valid_url">Please enter a valid web link</string>
+    <string name="paste_opening_link">Opening link to detect videos…</string>
+    <string name="settings_clipboard_banner">Show clipboard link prompt on Home</string>
+
+    <!-- Detected Video Cards & Batch Download -->
+    <string name="copy_direct_url">Copy URL</string>
+    <string name="direct_url_copied">Direct video URL copied</string>
+    <string name="direct_url_copy_failed">No direct URL available to copy</string>
+    <string name="batch_auto_number">Auto-number (01_)</string>
+    <string name="batch_download_selected">Batch Download</string>
+    <string name="batch_download_selected_count">Batch Download (%1$d)</string>
+    <string name="batch_download_enqueued">Added %1$d videos to download queue</string>
+    <string name="format_unknown">Unknown</string>
+    <string name="format_error_label">Error</string>
+    <string name="format_file_size_label">File size: %1$s</string>
+    <string name="format_vcodec_label">Video: %1$s</string>
+    <string name="format_acodec_label">Audio: %1$s</string>
+    <string name="format_duration_label">Duration: %1$s</string>
+
+    <!-- Progress Queue Batch Controls -->
+    <string name="progress_pause_all">Pause All</string>
+    <string name="progress_resume_all">Resume All</string>
+    <string name="progress_retry_failed">Retry Failed</string>
+    <string name="progress_paused_count">Paused %1$d downloads</string>
+    <string name="progress_resumed_count">Resumed %1$d downloads</string>
+    <string name="progress_retried_count">Retrying %1$d failed downloads</string>
+    <string name="progress_no_matching_tasks">No matching download tasks</string>
+
+    <!-- Browser User-Agent Settings -->
+    <string name="settings_browser_ua_title">Browser User-Agent (UA)</string>
+    <string name="settings_browser_ua_saved">User-Agent updated (reload page to apply)</string>
+    <string name="settings_browser_ua_custom_hint">Enter custom User-Agent string</string>
+    <string name="settings_browser_ua_empty">Custom User-Agent cannot be empty</string>
+    <string name="ua_preset_default">System Default</string>
+    <string name="ua_preset_android_chrome">Android Chrome</string>
+    <string name="ua_preset_ios_safari">iPhone Safari (iOS)</string>
+    <string name="ua_preset_desktop_chrome">Desktop Chrome (PC)</string>
+    <string name="ua_preset_custom">Custom User-Agent</string>
+    <string name="home_common_bookmarks">Quick Bookmarks</string>
+    <string name="haoke_update_check_title">Check for Haoke Updates</string>
+    <string name="haoke_update_check_summary">Verify signed releases from Haoke Tools (Ed25519)</string>
+    <string name="haoke_update_checking">Checking for updates…</string>
+    <string name="haoke_update_current">You are already on the latest version</string>
+    <string name="haoke_update_unavailable">Update feed is temporarily unavailable</string>
+    <string name="haoke_update_invalid">Update verification failed; ignored for safety</string>
+    <string name="haoke_update_incompatible">A newer build exists but is incompatible with this device</string>
+    <string name="haoke_update_unsupported">Update checks are only enabled on official signed releases</string>
+    <string name="haoke_update_dialog_title">New Version Available (%1$s)</string>
+    <string name="haoke_update_dialog_body">Version %1$s is available on Haoke Tools.\n\n%2$s</string>
+    <string name="haoke_update_action_view">View Release</string>
+    <string name="haoke_update_action_later">Later (24h)</string>
+    <string name="haoke_update_action_ignore">Ignore Version</string>
 </resources>

@@ -20,14 +20,14 @@
         android:id="@+id/history_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/colorSurface">
+        android:background="@drawable/bg_style_e_canvas">
 
         <com.google.android.material.appbar.AppBarLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="?attr/colorSurface"
+            android:background="@android:color/transparent"
             app:elevation="0dp"
-            app:liftOnScroll="true">
+            app:liftOnScroll="false">
 
             <com.google.android.material.search.SearchBar
                 android:id="@+id/search_bar"

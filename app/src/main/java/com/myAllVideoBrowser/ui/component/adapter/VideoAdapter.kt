@@ -1,12 +1,10 @@
 package com.myAllVideoBrowser.ui.component.adapter
 
 import android.content.Context
-import android.util.DisplayMetrics
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
@@ -27,10 +25,20 @@ class VideoAdapter(
     private val fileUtil: FileUtil
 ) : RecyclerView.Adapter<VideoAdapter.VideoViewHolder>() {
 
+    companion object {
+        private const val PAYLOAD_SELECTION = "payload_selection"
+        private val AUDIO_EXTENSIONS = setOf(".mp3", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".flac")
+        private val VIDEO_EXTENSIONS = setOf(".mp4", ".m4v", ".webm", ".mkv", ".mov", ".3gp")
+    }
+
     var isSelectionMode = false
         set(value) {
-            field = value
-            notifyDataSetChanged()
+            if (field != value) {
+                field = value
+                if (localVideos.isNotEmpty()) {
+                    notifyItemRangeChanged(0, localVideos.size, PAYLOAD_SELECTION)
+                }
+            }
         }
 
     val selectedItems = mutableSetOf<Long>()
@@ -53,8 +61,33 @@ class VideoAdapter(
             selectedItems.contains(localVideos[position].id)
         )
 
+    override fun onBindViewHolder(
+        holder: VideoViewHolder,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.contains(PAYLOAD_SELECTION)) {
+            holder.bindSelection(
+                isSelectionMode,
+                selectedItems.contains(localVideos[position].id)
+            )
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
+    }
+
     inner class VideoViewHolder(var binding: ItemVideoBinding, var fileUtil: FileUtil) :
         RecyclerView.ViewHolder(binding.root) {
+
+        private var boundThumbnailKey: String? = null
+
+        fun bindSelection(selectionMode: Boolean, isSelected: Boolean) {
+            with(binding) {
+                this.isSelectionMode = selectionMode
+                this.isSelected = isSelected
+                executePendingBindings()
+            }
+        }
 
         fun bind(
             localVideo: LocalVideo,
@@ -62,7 +95,9 @@ class VideoAdapter(
             selectionMode: Boolean,
             isSelected: Boolean
         ) {
-            val size = getScreenResolution(itemView.context)
+            val metrics = itemView.resources.displayMetrics
+            val thumbW = (metrics.widthPixels / 8).coerceAtLeast(120)
+            val thumbH = (metrics.heightPixels / 8).coerceAtLeast(120)
 
             with(binding) {
                 this.localVideo = localVideo
@@ -70,30 +105,45 @@ class VideoAdapter(
                 this.isSelectionMode = selectionMode
                 this.isSelected = isSelected
 
-                if (localVideo.uri.toString().contains(".mp3")) {
-                    Glide.with(this@VideoViewHolder.itemView.context).load(R.drawable.audio_file_24px)
-                        .fitCenter()
-                        .error(R.drawable.audio_file_24px)
-                        .placeholder(R.drawable.audio_file_24px)
-                        .diskCacheStrategy(DiskCacheStrategy.NONE)
-                        .apply(RequestOptions().override(size.first / 8, size.second / 8))
-                        .into(this.ivThumbnail)
-                } else if (localVideo.uri.toString().contains(".mp4")) {
-                    Glide.with(this@VideoViewHolder.itemView.context).load(localVideo.uri)
-                        .fitCenter()
-                        .error(R.drawable.ic_video_24dp)
-                        .placeholder(R.drawable.ic_video_24dp)
-                        .diskCacheStrategy(DiskCacheStrategy.NONE)
-                        .apply(RequestOptions().override(size.first / 8, size.second / 8))
-                        .into(this.ivThumbnail)
-                } else {
-                    Glide.with(this@VideoViewHolder.itemView.context).load(R.drawable.ic_video_24dp)
-                        .fitCenter()
-                        .error(R.drawable.ic_video_24dp)
-                        .placeholder(R.drawable.ic_video_24dp)
-                        .diskCacheStrategy(DiskCacheStrategy.NONE)
-                        .apply(RequestOptions().override(size.first / 8, size.second / 8))
-                        .into(this.ivThumbnail)
+                val uriLower = localVideo.uri.toString().lowercase()
+                val nextKey = "${localVideo.uri}|${localVideo.size}"
+                if (boundThumbnailKey != nextKey) {
+                    boundThumbnailKey = nextKey
+                    val options = RequestOptions().override(thumbW, thumbH)
+                    when {
+                        AUDIO_EXTENSIONS.any { uriLower.endsWith(it) } -> {
+                            Glide.with(this@VideoViewHolder.itemView.context)
+                                .load(R.drawable.audio_file_24px)
+                                .fitCenter()
+                                .error(R.drawable.audio_file_24px)
+                                .placeholder(R.drawable.audio_file_24px)
+                                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                                .apply(options)
+                                .into(this.ivThumbnail)
+                        }
+
+                        VIDEO_EXTENSIONS.any { uriLower.endsWith(it) } -> {
+                            Glide.with(this@VideoViewHolder.itemView.context)
+                                .load(localVideo.uri)
+                                .fitCenter()
+                                .error(R.drawable.ic_video_24dp)
+                                .placeholder(R.drawable.ic_video_24dp)
+                                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                                .apply(options)
+                                .into(this.ivThumbnail)
+                        }
+
+                        else -> {
+                            Glide.with(this@VideoViewHolder.itemView.context)
+                                .load(R.drawable.ic_video_24dp)
+                                .fitCenter()
+                                .error(R.drawable.ic_video_24dp)
+                                .placeholder(R.drawable.ic_video_24dp)
+                                .diskCacheStrategy(DiskCacheStrategy.AUTOMATIC)
+                                .apply(options)
+                                .into(this.ivThumbnail)
+                        }
+                    }
                 }
 
                 root.setOnLongClickListener {
@@ -107,18 +157,6 @@ class VideoAdapter(
 
                 executePendingBindings()
             }
-        }
-
-        private fun getScreenResolution(context: Context): Pair<Int, Int> {
-            val displayMetrics = DisplayMetrics()
-            val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-
-            windowManager.defaultDisplay.getMetrics(displayMetrics)
-
-            val widthPixels = displayMetrics.widthPixels
-            val heightPixels = displayMetrics.heightPixels
-
-            return Pair(widthPixels, heightPixels)
         }
     }
 
@@ -144,12 +182,17 @@ class VideoAdapter(
     fun selectAll() {
         selectedItems.clear()
         selectedItems.addAll(localVideos.map { it.id })
-        notifyDataSetChanged()
+        if (localVideos.isNotEmpty()) {
+            notifyItemRangeChanged(0, localVideos.size, PAYLOAD_SELECTION)
+        }
     }
 
     fun deselectAll() {
+        if (selectedItems.isEmpty()) return
         selectedItems.clear()
-        notifyDataSetChanged()
+        if (localVideos.isNotEmpty()) {
+            notifyItemRangeChanged(0, localVideos.size, PAYLOAD_SELECTION)
+        }
     }
 
     fun toggleSelection(id: Long) {
@@ -158,7 +201,10 @@ class VideoAdapter(
         } else {
             selectedItems.add(id)
         }
-        notifyDataSetChanged()
+        val idx = localVideos.indexOfFirst { it.id == id }
+        if (idx >= 0) {
+            notifyItemChanged(idx, PAYLOAD_SELECTION)
+        }
     }
 }
 

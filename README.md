@@ -1,3 +1,12 @@
+> **浩科社区优化版说明（Haoke Community Edition）**
+>
+> 本仓库为开源项目 **[SuperX Video Downloader](https://github.com/alexch33/super-video-downloader)**（原作者：`alexch33`，许可证：**GPL-3.0-only**，基线提交：`053593a66c553c548bc32da52b3b883f037c2413`）的修改与优化对应源码，并非原作者官方版本，继续完整遵循 **GPL-3.0-only** 协议开源。
+>
+> - **成品获取（浩科工具站）**：[https://haoke.org/software/5bf17fd7f443faef](https://haoke.org/software/5bf17fd7f443faef)
+> - **核心优化**：严格按系统首选语言的简体中文/英文双语支持、稳定性与文件管理修复、本地视频检索/分类筛选/续播记忆、内置播放器倍速/手势/锁屏/画中画/后台音频、首页一键粘贴直下与剪贴板检测横幅、批量编号下载与队列批控、无损提取 MP3、加盐 SHA-256 私密库密码锁、浏览器 UA 预设、**液态霜紫流光（风格 E）全界面及同风格图标重构**，以及内置 **Ed25519 签名更新通知客户端**（无遥测、无广告弹窗、无内置下载器）。
+>
+> ---
+
 # Android Video and Audio Downloader app with browser, player and custom downloaders
 
 ## Disclaimer

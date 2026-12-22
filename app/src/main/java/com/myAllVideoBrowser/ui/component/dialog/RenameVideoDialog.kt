@@ -1,15 +1,14 @@
 package com.myAllVideoBrowser.ui.component.dialog
 
 import android.content.Context
-import android.graphics.Color
 import android.os.Handler
 import android.os.Looper
-import androidx.appcompat.app.AlertDialog
 import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputEditText
 import com.myAllVideoBrowser.R
 import com.myAllVideoBrowser.util.AppUtil
@@ -36,20 +35,20 @@ fun showRenameVideoDialog(
         orientation = LinearLayout.VERTICAL
         setPadding(80, 40, 80, 20)
         addView(etName)
-       Handler(Looper.myLooper()!!).postDelayed({
-           appUtil.showSoftKeyboard(etName)
-       }, 400)
+        Handler(Looper.getMainLooper()).postDelayed({
+            appUtil.showSoftKeyboard(etName)
+        }, 400)
     }
 
     appUtil.showSoftKeyboard(etName)
 
-    AlertDialog.Builder(context)
+    MaterialAlertDialogBuilder(context)
         .setTitle(context.getString(R.string.video_rename_title))
         .setView(layout)
-        .setNegativeButton(context.getString(android.R.string.cancel)) { _, _ ->
+        .setNegativeButton(context.getString(R.string.all_text_cancel)) { _, _ ->
             appUtil.hideSoftKeyboard(etName)
         }
-        .setPositiveButton(context.getString(android.R.string.ok)) { _, _ ->
+        .setPositiveButton(context.getString(R.string.ok)) { _, _ ->
             appUtil.hideSoftKeyboard(etName)
             onClickListener.onClick(etName)
         }.show()

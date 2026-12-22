@@ -138,8 +138,9 @@ class SuperXDownloaderWorker(appContext: Context, workerParams: WorkerParameters
 
         val isLive = inputData.getBoolean(GenericDownloader.Constants.IS_LIVE, false)
 
+        val l10n = com.myAllVideoBrowser.util.AppLanguageHelper.localizedContext(applicationContext)
         onProgress(
-            Progress(0L, 0L, "Starting..."),
+            Progress(0L, 0L, l10n.getString(R.string.download_starting)),
             task.also { it.taskState = VideoTaskState.PREPARE },
             isSizeEstimated = true
         )
@@ -161,7 +162,7 @@ class SuperXDownloaderWorker(appContext: Context, workerParams: WorkerParameters
         } else {
             val tsk = task.apply {
                 this.taskState = VideoTaskState.ERROR
-                this.errorMessage = "Unsupported manifest type."
+                this.errorMessage = l10n.getString(R.string.unsupported_manifest_type)
             }
             finishWork(tsk)
         }
@@ -476,7 +477,9 @@ class SuperXDownloaderWorker(appContext: Context, workerParams: WorkerParameters
                                     finalFile.absolutePath
                                 it.totalSize = finalFile.length()
                                 it.downloadSize = it.totalSize
-                                it.errorMessage = "Recording stopped by user."
+                                it.errorMessage = com.myAllVideoBrowser.util.AppLanguageHelper
+                                    .localizedContext(applicationContext)
+                                    .getString(R.string.recording_stopped_by_user)
                             }
 
                             finishWork(completedTask)

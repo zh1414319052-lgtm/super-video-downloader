@@ -36,10 +36,10 @@
         android:onClick="@{() -> listener.onSelectFormat(videoInfo, download_candidate)}"
         android:onLongClick="@{() -> listener.onFormatUrlShare(videoInfo, download_candidate)}"
         android:contentDescription="@{download_candidate}"
-        app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
+        app:cardBackgroundColor="@color/style_e_glass_card_top"
         app:cardCornerRadius="16dp"
-        app:checkedIconTint="?attr/colorPrimary"
-        app:strokeColor="?attr/colorOutlineVariant"
+        app:checkedIconTint="@color/style_e_primary"
+        app:strokeColor="@color/style_e_outline"
         app:cardStrokeWidth="@{is_candidate_selected ? @dimen/stroke_normal : @dimen/stroke_small}">
 
         <LinearLayout

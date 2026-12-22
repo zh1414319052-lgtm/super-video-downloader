@@ -1,32 +1,89 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary_20">#204016A1</color>
-    <color name="colorPrimary">#D924B602</color>
-    <color name="colorPrimaryDark">#D9228C09</color>
-    <color name="colorAccent">#D924B602</color>
-    <color name="colorAccentDark">#D9228C09</color>
+    <!-- Style E: Liquid Frost Violet Glass (Light) -->
+    <color name="style_e_canvas_top">#FFEFF3FF</color>
+    <color name="style_e_canvas_mid">#FFEBEAFD</color>
+    <color name="style_e_canvas_bottom">#FFF3F5FC</color>
+    <color name="style_e_orb_violet">#36B8A8FA</color>
+    <color name="style_e_orb_blue">#34A5C8FF</color>
 
-    <color name="colorPrimaryProxy">#64B5F6</color>
-    <color name="colorPrimaryDarkProxy">#2196F3</color>
-    <color name="colorAccentProxy">#355DC3</color>
-    <color name="colorAccentDarkProxy">#233E9F</color>
+    <color name="style_e_primary">#FF6355EC</color>
+    <color name="style_e_primary_start">#FF5B64F1</color>
+    <color name="style_e_primary_end">#FF7C3AED</color>
+    <color name="style_e_primary_deep">#FF4F46C9</color>
+    <color name="style_e_primary_container">#FFECEBFF</color>
+    <color name="style_e_on_primary">#FFFFFFFF</color>
+    <color name="style_e_on_primary_container">#FF352C9E</color>
 
-    <color name="colorGreen">#D938BC1A</color>
+    <color name="style_e_secondary">#FF5B6182</color>
+    <color name="style_e_secondary_container">#FFEAE8FF</color>
+    <color name="style_e_on_secondary">#FFFFFFFF</color>
+    <color name="style_e_on_secondary_container">#FF352F8A</color>
 
+    <color name="style_e_surface">#FFF2F4FC</color>
+    <color name="style_e_surface_container_lowest">#FFFFFFFF</color>
+    <color name="style_e_surface_container_low">#F0FFFFFF</color>
+    <color name="style_e_surface_container">#FFF5F7FF</color>
+    <color name="style_e_surface_container_high">#F8FFFFFF</color>
+    <color name="style_e_surface_container_highest">#FFECEFFA</color>
+    <color name="style_e_surface_variant">#FFEDF0FB</color>
 
-    <color name="color_gray">#7a7a7a</color>
-    <color name="color_gray_1">#F1F3F7</color>
-    <color name="color_gray_2">#7a7a7a</color>
-    <color name="color_gray_3">#71c4c9</color>
+    <color name="style_e_glass_card_top">#EEFFFFFF</color>
+    <color name="style_e_glass_card_bottom">#DFF5F7FF</color>
+    <color name="style_e_glass_lilac_top">#F0F3EFFF</color>
+    <color name="style_e_glass_nav_top">#F2FFFFFF</color>
+    <color name="style_e_glass_nav_bottom">#E8F4F6FF</color>
+    <color name="style_e_glass_btn_secondary">#F5FFFFFF</color>
+    <color name="style_e_glass_stroke_bright">#FFFFFFFF</color>
+    <color name="style_e_surface_modal">#FAFFFFFF</color>
+    <color name="style_e_input_bg">#FFF1F3FC</color>
+
+    <color name="style_e_text_primary">#FF181B33</color>
+    <color name="style_e_text_secondary">#FF5B6182</color>
+    <color name="style_e_text_hint">#FF848AA8</color>
+    <color name="style_e_outline">#FFC7CEF0</color>
+    <color name="style_e_outline_variant">#FFDCE1F6</color>
+    <color name="style_e_divider">#FFE4E8F7</color>
+    <color name="style_e_ripple">#226355EC</color>
+    <color name="style_e_ripple_on_accent">#33FFFFFF</color>
+
+    <color name="style_e_error">#FFDC2626</color>
+    <color name="style_e_on_error">#FFFFFFFF</color>
+    <color name="style_e_error_container">#FFFEE2E2</color>
+    <color name="style_e_on_error_container">#FF991B1B</color>
+
+    <color name="style_e_switch_track_off">#FFDCE1F6</color>
+    <color name="style_e_switch_thumb_off">#FFFFFFFF</color>
+
+    <color name="style_e_player_bg">#FF0B0D18</color>
+
+    <!-- Legacy aliases aligned to Style E palette -->
+    <color name="colorPrimary_20">#336355EC</color>
+    <color name="colorPrimary">#FF6355EC</color>
+    <color name="colorPrimaryDark">#FF4F46C9</color>
+    <color name="colorAccent">#FF7C3AED</color>
+    <color name="colorAccentDark">#FF4F46C9</color>
+
+    <color name="colorPrimaryProxy">#FF6E76F4</color>
+    <color name="colorPrimaryDarkProxy">#FF5B64F1</color>
+    <color name="colorAccentProxy">#FF6355EC</color>
+    <color name="colorAccentDarkProxy">#FF4F46C9</color>
+
+    <color name="colorGreen">#FF16A34A</color>
+
+    <color name="color_gray">#FF5B6182</color>
+    <color name="color_gray_1">#FFF1F3FC</color>
+    <color name="color_gray_2">#FF848AA8</color>
+    <color name="color_gray_3">#FF6355EC</color>
 
     <color name="black_15">#26000000</color>
     <color name="black_55">#8C000000</color>
     <color name="black_85">#D9000000</color>
     <color name="black">#FF000000</color>
 
-    <color name="white_15">#26ffffff</color>
-    <color name="white_55">#8Cffffff</color>
-    <color name="white_85">#D9ffffff</color>
-    <color name="white">#FFFFFF</color>
-    <color name="colorOnPrimary">#000000</color>
+    <color name="white_15">#26FFFFFF</color>
+    <color name="white_55">#8CFFFFFF</color>
+    <color name="white_85">#D9FFFFFF</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="colorOnPrimary">#FFFFFFFF</color>
 </resources>

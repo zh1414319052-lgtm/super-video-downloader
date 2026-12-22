@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_sort_videos"
+        android:icon="@drawable/ic_sort_24px"
+        android:title="@string/video_sort_title"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_private_vault"
+        android:icon="@drawable/ic_lock_24px"
+        android:title="@string/private_vault_lock_title"
+        app:showAsAction="always" />
+
+</menu>

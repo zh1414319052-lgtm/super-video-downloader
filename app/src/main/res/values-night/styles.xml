@@ -1,5 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="AppTheme" parent="Base.AppTheme">
         <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="ThemeOverlay.StyleE.PopupMenu" parent="ThemeOverlay.Material3.Dark">
+        <item name="colorSurface">@color/style_e_surface_modal</item>
+        <item name="colorSurfaceContainer">@color/style_e_surface_modal</item>
+        <item name="colorSurfaceContainerHigh">@color/style_e_surface_modal</item>
+        <item name="colorOnSurface">@color/style_e_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/style_e_text_secondary</item>
+        <item name="android:textColorPrimary">@color/style_e_text_primary</item>
+        <item name="popupMenuBackground">@drawable/bg_frost_popup_menu</item>
     </style>
 </resources>

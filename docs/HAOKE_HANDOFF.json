@@ -1,0 +1,49 @@
+{
+  "software_name_zh": "超级视频下载器",
+  "software_name_en": "SuperX Video Downloader",
+  "software_id": "5bf17fd7f443faef",
+  "application_id": "com.myAllVideoBrowser",
+  "edition_type": "haoke_optimized",
+  "upstream_repo": "https://github.com/alexch33/super-video-downloader",
+  "upstream_commit": "053593a66c553c548bc32da52b3b883f037c2413",
+  "license": "GPL-3.0-only",
+  "delivery_stage": "formal",
+  "version_code": 570,
+  "version_name": "0.9.2.2.2-haoke.3",
+  "signing_certificate_sha256": "2634cbd6f8e2b791b666fef1cde457f95662387ea292320c69f9a56dfc33dc01",
+  "client_updater_built_in": true,
+  "client_updater_protocol": "haoke-android-v1-ed25519",
+  "remote_popup_enabled": false,
+  "telemetry_enabled": false,
+  "ui_redesign": {
+    "style": "Style E - Liquid Frost Violet Glass",
+    "workbench_file": "design/style_e/design.haoke-ui.json",
+    "motion_spec": "design/style_e/MOTION_SPEC.md",
+    "font": "Noto Sans SC (SIL OFL 1.1)"
+  },
+  "round_1_summary": [
+    "Bilingual Simplified Chinese + English system-primary-language enforcement (AppLanguageHelper)",
+    "Fixed media rename/delete/share/open-with bugs and background Toast crash",
+    "Moved history/bookmark JSON import to Dispatchers.IO with validation",
+    "Fixed VideoViewModel polling coroutine leak and single-core Material Slider crash",
+    "Added DiffUtil partial payloads for smooth scrolling without thumbnail flicker",
+    "Fixed VideoPlayer lifecycle pause/release and About dialog Haoke Community Edition notice"
+  ],
+  "round_2_features": [
+    "Local video list: newest-first default sort, search, category filter (All/Video/Audio/Private), per-video playback resume",
+    "Built-in player: playback speed (0.5x-2.0x), touch gestures (brightness/volume/seek/double-tap), screen lock, PiP, background audio with media notification",
+    "Browser home: one-tap Paste & Download button and dismissible clipboard link banner",
+    "Batch download on detected videos (with optional 01_ auto-numbering) and progress queue Pause All / Resume All / Retry Failed",
+    "Non-destructive one-tap Extract Audio (MP3) via FFmpegKit preserving original video",
+    "Private folder lock with salted SHA-256 PIN and optional Android device lockscreen credential, auto-locking on background",
+    "Enhanced detected video cards with stream type / resolution / size-duration badges, per-card URL binding, localized codec info, and one-tap Copy Direct URL",
+    "Browser User-Agent presets (Default / Android Chrome / iPhone Safari / Desktop Chrome / Custom UA)"
+  ],
+  "round_3_formal_release": [
+    "Style E Liquid Frost Violet Glass full-app UI redesign (light-first frosted glass + harmonized midnight frost dark theme)",
+    "Matching Style E squircle/adaptive/monochrome launcher icon",
+    "Floating frosted-glass pill bottom navigation bar with smooth animated indigo-violet active capsule",
+    "Zero Material 3 default lavender bleed across all popups, overflow menus, dialogs, and bottom sheets",
+    "Built-in Haoke Android v1 Ed25519 signed update notification client bound to softwareId 5bf17fd7f443faef"
+  ]
+}

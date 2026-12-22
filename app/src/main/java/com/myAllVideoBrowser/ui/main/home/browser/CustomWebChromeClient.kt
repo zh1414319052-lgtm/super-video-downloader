@@ -75,14 +75,14 @@ class CustomWebChromeClient(
                     webview = newWebView,
                     resultMsg = resultMsg,
                     url = url,
-                    title = "Loading...",
+                    title = view.context.getString(R.string.loading_ellipsis),
                     icon = null
                 )
 
             return true
         } catch (e: Exception) {
             AppLogger.e("Failed to create new WebView window: ${e.message}")
-            Toast.makeText(view.context, "WebView provider not available.", Toast.LENGTH_SHORT)
+            Toast.makeText(view.context, R.string.webview_provider_unavailable, Toast.LENGTH_SHORT)
                 .show()
             return false
         }

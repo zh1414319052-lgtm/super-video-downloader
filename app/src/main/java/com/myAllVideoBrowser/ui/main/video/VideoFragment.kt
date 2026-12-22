@@ -1,20 +1,23 @@
 package com.myAllVideoBrowser.ui.main.video
 
+import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
 import android.os.Environment
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.OptIn
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.FileProvider
 import androidx.core.net.toFile
 import androidx.core.net.toUri
-import androidx.core.view.get
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.media3.common.util.UnstableApi
@@ -25,6 +28,7 @@ import com.myAllVideoBrowser.data.local.model.LocalVideo
 import com.myAllVideoBrowser.databinding.FragmentVideoBinding
 import com.myAllVideoBrowser.ui.component.adapter.VideoAdapter
 import com.myAllVideoBrowser.ui.component.adapter.VideoListener
+import com.myAllVideoBrowser.ui.component.dialog.PrivateVaultDialogHelper
 import com.myAllVideoBrowser.ui.component.dialog.showRenameVideoDialog
 import com.myAllVideoBrowser.ui.main.base.BaseFragment
 import com.myAllVideoBrowser.ui.main.home.MainActivity
@@ -35,6 +39,8 @@ import com.myAllVideoBrowser.ui.main.video.VideoViewModel.Companion.FILE_EXIST_E
 import com.myAllVideoBrowser.util.AppUtil
 import com.myAllVideoBrowser.util.FileUtil
 import com.myAllVideoBrowser.util.IntentUtil
+import com.myAllVideoBrowser.util.PrivateVaultManager
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers
 import io.reactivex.rxjava3.disposables.Disposable
 import io.reactivex.rxjava3.schedulers.Schedulers
 import kotlinx.coroutines.Dispatchers
@@ -66,6 +72,9 @@ class VideoFragment : BaseFragment() {
     @Inject
     lateinit var mainActivity: MainActivity
 
+    @Inject
+    lateinit var privateVaultManager: PrivateVaultManager
+
     private lateinit var dataBinding: FragmentVideoBinding
 
     private lateinit var videoViewModel: VideoViewModel
@@ -73,6 +82,29 @@ class VideoFragment : BaseFragment() {
     private lateinit var videoAdapter: VideoAdapter
 
     private var backPressedCallback: OnBackPressedCallback? = null
+
+    private var pendingSwitchToPrivateChip = false
+
+    private val deviceCredentialLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            privateVaultManager.unlockByDeviceCredential()
+            onVaultUnlockedUi()
+        } else {
+            pendingSwitchToPrivateChip = false
+            restoreChipSelection()
+        }
+    }
+
+    private val searchTextWatcher = object : TextWatcher {
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+            videoViewModel.setSearchQuery(s?.toString() ?: "")
+            updateEmptyStateText()
+        }
+        override fun afterTextChanged(s: Editable?) {}
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -99,10 +131,170 @@ class VideoFragment : BaseFragment() {
             intentUtil.shareVideo(requireContext(), uri)
         }
 
+        setupToolbarActions()
+        setupSearchAndFilterControls()
         setupSelectionControls()
         setupNavigationObservers()
 
         return dataBinding.root
+    }
+
+    private fun setupToolbarActions() {
+        dataBinding.toolbar.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                R.id.action_sort_videos -> {
+                    showSortDialog()
+                    true
+                }
+                R.id.action_private_vault -> {
+                    handleVaultToolbarClick()
+                    true
+                }
+                else -> false
+            }
+        }
+        updateVaultToolbarIcon()
+    }
+
+    private fun updateVaultToolbarIcon() {
+        val lockItem = dataBinding.toolbar.menu.findItem(R.id.action_private_vault) ?: return
+        if (!privateVaultManager.isLockEnabled()) {
+            lockItem.setIcon(R.drawable.ic_lock_open_24px)
+            lockItem.title = getString(R.string.private_vault_lock_title)
+        } else if (privateVaultManager.isUnlocked()) {
+            lockItem.setIcon(R.drawable.ic_lock_open_24px)
+            lockItem.title = getString(R.string.private_vault_lock_now)
+        } else {
+            lockItem.setIcon(R.drawable.ic_lock_24px)
+            lockItem.title = getString(R.string.private_vault_unlock_title)
+        }
+    }
+
+    private fun handleVaultToolbarClick() {
+        val ctx = context ?: return
+        when {
+            !privateVaultManager.isLockEnabled() -> {
+                PrivateVaultDialogHelper.showSetPinDialog(ctx, privateVaultManager) {
+                    updateVaultToolbarIcon()
+                    videoViewModel.onVaultStateChanged()
+                    updateEmptyStateText()
+                }
+            }
+            privateVaultManager.isUnlocked() -> {
+                privateVaultManager.lock()
+                if (videoViewModel.filterType.value == VideoFilterType.PRIVATE) {
+                    videoViewModel.setFilterType(VideoFilterType.ALL)
+                    dataBinding.chipFilterAll.isChecked = true
+                }
+                videoViewModel.onVaultStateChanged()
+                updateVaultToolbarIcon()
+                updateEmptyStateText()
+                Toast.makeText(ctx, R.string.private_vault_locked_toast, Toast.LENGTH_SHORT).show()
+            }
+            else -> {
+                pendingSwitchToPrivateChip = false
+                promptUnlockVault()
+            }
+        }
+    }
+
+    private fun promptUnlockVault() {
+        val ctx = context ?: return
+        PrivateVaultDialogHelper.showVerifyPinDialog(
+            context = ctx,
+            privateVaultManager = privateVaultManager,
+            onDeviceCredentialRequested = {
+                val intent = PrivateVaultDialogHelper.createDeviceCredentialIntent(ctx)
+                if (intent != null) {
+                    deviceCredentialLauncher.launch(intent)
+                }
+            },
+            onVerified = {
+                onVaultUnlockedUi()
+            }
+        )
+    }
+
+    private fun onVaultUnlockedUi() {
+        if (pendingSwitchToPrivateChip) {
+            pendingSwitchToPrivateChip = false
+            videoViewModel.setFilterType(VideoFilterType.PRIVATE)
+            dataBinding.chipFilterPrivate.isChecked = true
+        }
+        videoViewModel.onVaultStateChanged()
+        updateVaultToolbarIcon()
+        updateEmptyStateText()
+        context?.let {
+            Toast.makeText(it, R.string.private_vault_unlocked_toast, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun restoreChipSelection() {
+        when (videoViewModel.filterType.value ?: VideoFilterType.ALL) {
+            VideoFilterType.ALL -> dataBinding.chipFilterAll.isChecked = true
+            VideoFilterType.VIDEO -> dataBinding.chipFilterVideo.isChecked = true
+            VideoFilterType.AUDIO -> dataBinding.chipFilterAudio.isChecked = true
+            VideoFilterType.PRIVATE -> dataBinding.chipFilterPrivate.isChecked = true
+        }
+    }
+
+    private fun setupSearchAndFilterControls() {
+        dataBinding.etVideoSearch.addTextChangedListener(searchTextWatcher)
+        dataBinding.chipGroupFilter.setOnCheckedStateChangeListener { _, checkedIds ->
+            val checkedId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            when (checkedId) {
+                R.id.chip_filter_all -> videoViewModel.setFilterType(VideoFilterType.ALL)
+                R.id.chip_filter_video -> videoViewModel.setFilterType(VideoFilterType.VIDEO)
+                R.id.chip_filter_audio -> videoViewModel.setFilterType(VideoFilterType.AUDIO)
+                R.id.chip_filter_private -> {
+                    if (privateVaultManager.isLockEnabled() && !privateVaultManager.isUnlocked()) {
+                        pendingSwitchToPrivateChip = true
+                        restoreChipSelection()
+                        promptUnlockVault()
+                    } else {
+                        videoViewModel.setFilterType(VideoFilterType.PRIVATE)
+                    }
+                }
+            }
+            updateEmptyStateText()
+        }
+    }
+
+    private fun showSortDialog() {
+        val ctx = context ?: return
+        val orders = arrayOf(
+            VideoSortOrder.NEWEST,
+            VideoSortOrder.NAME,
+            VideoSortOrder.SIZE
+        )
+        val labels = arrayOf(
+            getString(R.string.video_sort_newest),
+            getString(R.string.video_sort_name),
+            getString(R.string.video_sort_size)
+        )
+        val currentIdx = orders.indexOf(videoViewModel.sortOrder.value ?: VideoSortOrder.NEWEST)
+            .coerceAtLeast(0)
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.video_sort_title)
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+                videoViewModel.setSortOrder(orders[which])
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.all_text_cancel, null)
+            .show()
+    }
+
+    private fun updateEmptyStateText() {
+        val currentFilter = videoViewModel.filterType.value ?: VideoFilterType.ALL
+        val hasQuery = videoViewModel.getSearchQuery().isNotEmpty()
+        dataBinding.tvEmptyText.text = when {
+            hasQuery -> getString(R.string.video_empty_search_result)
+            currentFilter == VideoFilterType.PRIVATE &&
+                privateVaultManager.isLockEnabled() && !privateVaultManager.isUnlocked() ->
+                getString(R.string.private_vault_locked_hint)
+            currentFilter != VideoFilterType.ALL -> getString(R.string.video_empty_filter_result)
+            else -> getString(R.string.video_empty_message)
+        }
     }
 
     private fun setupNavigationObservers() {
@@ -131,6 +323,7 @@ class VideoFragment : BaseFragment() {
         disposable = null
 
         dataBinding.let {
+            it.etVideoSearch.removeTextChangedListener(searchTextWatcher)
             it.cbSelectAll.setOnClickListener(null)
             it.btnDeleteSelected.setOnClickListener(null)
             it.rvVideo.setOnClickListener(null)
@@ -205,9 +398,27 @@ class VideoFragment : BaseFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        videoViewModel.start()
         handleUIEvents()
         handleIfStartedFromNotification()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        updateVaultToolbarIcon()
+        if (videoViewModel.filterType.value == VideoFilterType.PRIVATE &&
+            privateVaultManager.isLockEnabled() && !privateVaultManager.isUnlocked()
+        ) {
+            videoViewModel.setFilterType(VideoFilterType.ALL)
+            dataBinding.chipFilterAll.isChecked = true
+        }
+        videoViewModel.onVaultStateChanged()
+        updateEmptyStateText()
+        videoViewModel.start()
+    }
+
+    override fun onStop() {
+        videoViewModel.stop()
+        super.onStop()
     }
 
     private fun handleUIEvents() {
@@ -219,6 +430,15 @@ class VideoFragment : BaseFragment() {
                     Toast.makeText(context, context?.getString(errorMessage), Toast.LENGTH_SHORT)
                         .show()
                 }
+            }
+            extractAudioEvent.observe(viewLifecycleOwner) { (success, fileName) ->
+                val ctx = context ?: return@observe
+                val msg = if (success) {
+                    ctx.getString(R.string.extract_audio_success, fileName)
+                } else {
+                    ctx.getString(R.string.extract_audio_failed)
+                }
+                Toast.makeText(ctx, msg, Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -232,9 +452,13 @@ class VideoFragment : BaseFragment() {
             disposable = null
             disposable =
                 videoViewModel.findVideoByName(downloadFilename).subscribeOn(Schedulers.io())
-                    .observeOn(Schedulers.single()).subscribe { video ->
-                        startVideo(video)
-                    }
+                    .observeOn(AndroidSchedulers.mainThread()).subscribe({ video ->
+                        if (isAdded) {
+                            startVideo(video)
+                        }
+                    }, { error ->
+                        com.myAllVideoBrowser.util.AppLogger.e("findVideoByName failed: ${error.message}")
+                    })
         }
     }
 
@@ -281,6 +505,7 @@ class VideoFragment : BaseFragment() {
         val isInHiddenFolder = isVideoInHiddenFolderFolder(video)
         popupMenu.menu.findItem(R.id.item_move_to_downloads)?.isVisible = isInHiddenFolder
         popupMenu.menu.findItem(R.id.item_move_to_private)?.isVisible = !isInHiddenFolder
+        popupMenu.menu.findItem(R.id.item_extract_audio)?.isVisible = !video.isAudio
         popupMenu.show()
 
         popupMenu.setOnMenuItemClickListener { arg0 ->
@@ -292,7 +517,7 @@ class VideoFragment : BaseFragment() {
                         with(v as EditText) {
                             val newName = v.text.toString().trim()
                             videoViewModel.renameVideo(
-                                v.context, video.uri, File(newName).nameWithoutExtension + ".mp4"
+                                v.context, video.uri, newName
                             )
                         }
                     }
@@ -313,6 +538,14 @@ class VideoFragment : BaseFragment() {
 
                 R.id.item_share -> {
                     videoViewModel.shareEvent.value = video.uri
+                    true
+                }
+
+                R.id.item_extract_audio -> {
+                    context?.let { ctx ->
+                        Toast.makeText(ctx, R.string.extract_audio_started, Toast.LENGTH_SHORT).show()
+                        videoViewModel.extractAudioToMp3(ctx, video)
+                    }
                     true
                 }
 
@@ -339,18 +572,25 @@ class VideoFragment : BaseFragment() {
                         try {
                             val isSuccess =
                                 fileUtil.moveMedia(requireContext(), video.uri, target.toUri())
+                            if (isSuccess) {
+                                videoViewModel.refreshNow()
+                            }
                             withContext(Dispatchers.Main) {
                                 val msg =
                                     if (isSuccess) R.string.media_move_success else R.string.media_move_error
-                                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                                context?.let { ctx ->
+                                    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                                }
                             }
-                        } catch (e: Throwable) {
+                        } catch (_: Throwable) {
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(
-                                    requireContext(),
-                                    R.string.media_move_error,
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                context?.let { ctx ->
+                                    Toast.makeText(
+                                        ctx,
+                                        R.string.media_move_error,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
                             }
                         } finally {
                             videoViewModel.setLoading(false)
@@ -380,18 +620,25 @@ class VideoFragment : BaseFragment() {
                         try {
                             val isSuccess =
                                 fileUtil.moveMedia(requireContext(), video.uri, target.toUri())
+                            if (isSuccess) {
+                                videoViewModel.refreshNow()
+                            }
                             withContext(Dispatchers.Main) {
                                 val msg =
                                     if (isSuccess) R.string.media_move_success else R.string.media_move_error
-                                Toast.makeText(requireContext(), msg, Toast.LENGTH_SHORT).show()
+                                context?.let { ctx ->
+                                    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                                }
                             }
-                        } catch (e: Throwable) {
+                        } catch (_: Throwable) {
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(
-                                    requireContext(),
-                                    R.string.media_move_error,
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                context?.let { ctx ->
+                                    Toast.makeText(
+                                        ctx,
+                                        R.string.media_move_error,
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
                             }
                         } finally {
                             videoViewModel.setLoading(false)
@@ -428,33 +675,35 @@ class VideoFragment : BaseFragment() {
                 Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
             val videoParentDir = video.uri.toFile().parentFile
             videoParentDir != null && videoParentDir.absolutePath != downloadsDir.absolutePath
-        } catch (e: Throwable) {
+        } catch (_: Throwable) {
             false
         }
     }
 
-
     private fun startVideoWith(localVideo: LocalVideo) {
-        val intent = Intent(Intent.ACTION_VIEW)
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        context?.let {
-            val fileSupported = fileUtil.isFileApiSupportedByUri(it, localVideo.uri)
+        val ctx = context ?: return
+        try {
+            val mimeType = fileUtil.getMimeTypeForUri(ctx, localVideo.uri)
+            val intent = Intent(Intent.ACTION_VIEW)
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            val fileSupported = fileUtil.isFileApiSupportedByUri(ctx, localVideo.uri)
             if (fileSupported && localVideo.uri.scheme == "file") {
-                try {
-                    val videoUri = FileProvider.getUriForFile(
-                        requireContext(),
-                        requireContext().applicationContext.packageName + ".provider",
+                val videoUri = try {
+                    FileProvider.getUriForFile(
+                        ctx,
+                        ctx.applicationContext.packageName + ".provider",
                         localVideo.uri.toFile()
                     )
-                    intent.setDataAndType(videoUri, "video/mp4")
-                } catch (e: Throwable) {
-                    intent.setDataAndType(localVideo.uri, "video/mp4")
+                } catch (_: Throwable) {
+                    localVideo.uri
                 }
+                intent.setDataAndType(videoUri, mimeType)
             } else {
-                intent.setDataAndType(localVideo.uri, "video/mp4")
+                intent.setDataAndType(localVideo.uri, mimeType)
             }
+            ctx.startActivity(intent)
+        } catch (_: Throwable) {
+            Toast.makeText(ctx, R.string.video_share_message, Toast.LENGTH_SHORT).show()
         }
-
-        context?.startActivity(intent)
     }
 }

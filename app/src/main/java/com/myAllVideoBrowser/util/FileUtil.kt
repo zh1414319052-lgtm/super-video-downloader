@@ -99,6 +99,29 @@ class FileUtil @Inject constructor() {
         fun isExternalStorageWritable(): Boolean {
             return Environment.getExternalStorageState() == Environment.MEDIA_MOUNTED
         }
+
+        private val AUDIO_EXTS = setOf("mp3", "m4a", "aac", "ogg", "opus", "wav", "flac")
+
+        fun isAudioFileName(nameOrUri: String?): Boolean {
+            if (nameOrUri.isNullOrBlank()) return false
+            val clean = nameOrUri.substringBefore('?').substringBefore('#')
+            val ext = clean.substringAfterLast('.', "").lowercase()
+            return ext in AUDIO_EXTS
+        }
+
+        fun buildUniqueFile(dir: File, baseName: String, extension: String): File {
+            if (!dir.exists()) {
+                dir.mkdirs()
+            }
+            val safeBase = FileNameCleaner.cleanFileName(baseName).ifBlank { "audio" }
+            var candidate = File(dir, "$safeBase.$extension")
+            var index = 1
+            while (candidate.exists()) {
+                candidate = File(dir, "$safeBase($index).$extension")
+                index++
+            }
+            return candidate
+        }
     }
 
     val folderDir: File
@@ -252,46 +275,111 @@ class FileUtil @Inject constructor() {
     }
 
 
+    fun getExtensionForUri(context: Context, uri: Uri): String {
+        if (uri.scheme == "file") {
+            return try {
+                uri.toFile().extension.lowercase()
+            } catch (_: Throwable) {
+                ""
+            }
+        }
+        try {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (idx != -1) {
+                        val displayName = cursor.getString(idx)
+                        if (!displayName.isNullOrBlank()) {
+                            return File(displayName).extension.lowercase()
+                        }
+                    }
+                }
+            }
+        } catch (_: Throwable) {
+        }
+        val last = uri.lastPathSegment
+        return if (!last.isNullOrBlank()) File(last).extension.lowercase() else ""
+    }
+
+    fun getMimeTypeForUri(context: Context, uri: Uri): String {
+        val ext = getExtensionForUri(context, uri)
+        return when (ext) {
+            "mp3" -> "audio/mpeg"
+            "m4a" -> "audio/mp4"
+            "aac" -> "audio/aac"
+            "ogg", "opus" -> "audio/ogg"
+            "wav" -> "audio/wav"
+            "flac" -> "audio/flac"
+            "mp4", "m4v" -> "video/mp4"
+            "webm" -> "video/webm"
+            "mkv" -> "video/x-matroska"
+            "mov" -> "video/quicktime"
+            "3gp" -> "video/3gpp"
+            else -> {
+                val fromExt = if (ext.isNotEmpty()) {
+                    MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext)
+                } else {
+                    null
+                }
+                fromExt ?: context.contentResolver.getType(uri) ?: "video/mp4"
+            }
+        }
+    }
+
+    fun buildRenameTargetName(context: Context, from: Uri, rawNewName: String): String? {
+        val originExtension = getExtensionForUri(context, from)
+        val cleanedBase = FileNameCleaner.cleanFileNameOrEmpty(rawNewName, originExtension)
+        if (cleanedBase.isEmpty()) {
+            return null
+        }
+        return if (originExtension.isNotEmpty()) {
+            "$cleanedBase.$originExtension"
+        } else {
+            cleanedBase
+        }
+    }
+
     fun renameMedia(context: Context, from: Uri, newName: String): Pair<String, Uri>? {
         try {
-            val originExtension = from.toFile().extension
-            val cleanedFileName = FileNameCleaner.cleanFileName(newName) + ".$originExtension"
-            val isNewFileNotExists = isFileWithNameNotExists(context, from, newName)
-
-            if (cleanedFileName.isEmpty()) {
-                throw Error("Empty file name")
-            }
+            val cleanedFileName = buildRenameTargetName(context, from, newName)
+                ?: throw IllegalArgumentException("Empty file name")
 
             if (!isUriExists(context, from)) {
                 throw FileNotFoundException("File not found: $from")
             }
 
+            val isNewFileNotExists = isFileWithNameNotExists(context, from, cleanedFileName)
             if (!isNewFileNotExists) {
-                throw Exception("File already exists")
+                throw Exception("File already exists: $cleanedFileName")
             }
+
             if (isFileApiSupportedByUri(context, from)) {
                 val fromFile = from.toFile()
                 val toFile = File(fromFile.parentFile, cleanedFileName)
                 if (toFile.exists()) {
                     throw Exception("File already exists: $toFile")
                 }
-                fromFile.renameTo(toFile)
-
+                val renamed = fromFile.renameTo(toFile)
+                if (!renamed || !toFile.exists()) {
+                    AppLogger.e("renameMedia failed to rename $fromFile to $toFile")
+                    return null
+                }
+                scanFile(context, toFile)
                 return Pair(toFile.name, Uri.fromFile(toFile))
             } else {
                 val newUri = renameVideoContentFromDownloads(context, from, cleanedFileName)
-
-                return Pair(cleanedFileName, newUri ?: from)
+                    ?: return null
+                return Pair(cleanedFileName, newUri)
             }
         } catch (e: Throwable) {
-            Toast.makeText(context, "Error", Toast.LENGTH_SHORT).show()
+            AppLogger.e("renameMedia error: ${e.message}")
         }
 
         return null
     }
 
-    fun deleteMedia(context: Context, uri: Uri) {
-        try {
+    fun deleteMedia(context: Context, uri: Uri): Boolean {
+        return try {
             if (!isUriExists(context, uri)) {
                 throw FileNotFoundException("File not found: $uri")
             }
@@ -299,11 +387,11 @@ class FileUtil @Inject constructor() {
                 uri.toFile().delete()
             } else {
                 deleteDownloadedVideoContent(context, uri)
+                true
             }
         } catch (e: Throwable) {
-            e.printStackTrace()
-
-            Toast.makeText(context, "Error", Toast.LENGTH_SHORT).show()
+            AppLogger.e("deleteMedia error: ${e.message}")
+            false
         }
     }
 
@@ -329,6 +417,49 @@ class FileUtil @Inject constructor() {
             uri.toFile().length()
         } else {
             getContentSize(context, uri)
+        }
+    }
+
+    fun getLastModified(context: Context, uri: Uri): Long {
+        return try {
+            if (uri.scheme == "file") {
+                uri.toFile().lastModified()
+            } else {
+                context.contentResolver.query(
+                    uri,
+                    arrayOf(MediaStore.MediaColumns.DATE_MODIFIED),
+                    null,
+                    null,
+                    null
+                )?.use { cursor ->
+                    val idx = cursor.getColumnIndex(MediaStore.MediaColumns.DATE_MODIFIED)
+                    if (cursor.moveToFirst() && idx != -1 && !cursor.isNull(idx)) {
+                        cursor.getLong(idx) * 1000L
+                    } else {
+                        0L
+                    }
+                } ?: 0L
+            }
+        } catch (_: Throwable) {
+            0L
+        }
+    }
+
+    fun copyUriToTempFile(context: Context, uri: Uri, fallbackName: String): File? {
+        return try {
+            val cacheDir = File(context.cacheDir, "audio_extract_tmp")
+            if (!cacheDir.exists()) cacheDir.mkdirs()
+            val safeName = FileNameCleaner.cleanFileName(fallbackName).ifBlank { "temp_media.mp4" }
+            val tempFile = File(cacheDir, "${System.currentTimeMillis()}_$safeName")
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                tempFile.outputStream().use { output ->
+                    input.copyTo(output)
+                }
+            } ?: return null
+            if (tempFile.exists() && tempFile.length() > 0L) tempFile else null
+        } catch (e: Throwable) {
+            AppLogger.e("copyUriToTempFile failed: ${e.message}")
+            null
         }
     }
 
@@ -475,9 +606,10 @@ class FileUtil @Inject constructor() {
         val downloadsDir = File(
             Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).toURI()
         )
+        val supportedExtensions = setOf("mp4", "mp3", "m4a", "webm", "mkv", "aac", "ogg", "wav")
         val filesList =
             downloadsDir.listFiles()
-                ?.filter { it.isFile && it.extension == "mp4" || it.isFile && it.extension == "mp3" }
+                ?.filter { it.isFile && it.extension.lowercase() in supportedExtensions }
                 ?.toTypedArray()
                 ?: emptyArray<File>()
         val filesMap = mutableMapOf<String, Pair<Long, Uri>>()
@@ -667,7 +799,7 @@ class FileUtil @Inject constructor() {
         return exists
     }
 
-    private fun scanFile(context: Context, file: File) {
+    fun scanFile(context: Context, file: File) {
         try {
             val fileUri = Uri.fromFile(file)
             val mediaScanIntent = Intent(ACTION_MEDIA_SCANNER_SCAN_FILE).apply {
@@ -805,6 +937,54 @@ object FileNameCleaner {
 
     init {
         Arrays.sort(illegalChars)
+    }
+
+    fun cleanFileNameOrEmpty(badFileName: String, stripExtension: String = ""): String {
+        val trimmed = badFileName.trim()
+        if (trimmed.isEmpty()) {
+            return ""
+        }
+        val withoutExt = if (stripExtension.isNotEmpty() &&
+            trimmed.endsWith(".$stripExtension", ignoreCase = true)
+        ) {
+            trimmed.substring(0, trimmed.length - stripExtension.length - 1)
+        } else {
+            trimmed
+        }
+        val cleanName = StringBuilder()
+        for (element in withoutExt) {
+            val c = element.code
+            if (Arrays.binarySearch(illegalChars, c) < 0) {
+                cleanName.append(c.toChar())
+            }
+        }
+        val finalName = cleanName.toString()
+            .replace("/", "").replace("\\", "")
+            .replace(":", "")
+            .replace("*", "")
+            .replace("?", "")
+            .replace("\"", "")
+            .replace("`", "")
+            .replace("\'", "")
+            .replace("<", "")
+            .replace(">", "")
+            .replace("|", "")
+            .replace(Regex("^\\.+"), "")
+            .replace(Regex("\\.+$"), "")
+            .replace(".", "_")
+            .replace(Regex("\\s*-\\s*"), "-")
+            .replace(" ", "_")
+            .trim('_')
+            .trim()
+
+        if (finalName.isEmpty()) {
+            return ""
+        }
+        return if (finalName.length > MAX_FILE_NAME_LENGTH) {
+            finalName.substring(0, MAX_FILE_NAME_LENGTH)
+        } else {
+            finalName
+        }
     }
 
     fun cleanFileName(badFileName: String): String {

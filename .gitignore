@@ -12,3 +12,19 @@ captures/*
 !rust_adblock/vendor/
 !rust_adblock/.cargo/
 !rust_adblock/vendor/*/build/rust_adblock/target/.rustc_info.json
+
+# Haoke local build, signing, and real-device inspection outputs (never commit)
+dist/
+app/src/main/jniLibs/
+rust_adblock/target/
+design/style_e/device_shots/
+design/style_e/audit_*/
+design/style_e/export_*/
+design/style_e/generated_android/
+design/style_e/measure.json
+design/style_e/measurements.json
+design/style_e/bootstrap_template.haoke-ui.json
+design/style_e/reference_home_style_e.jpg
+design/style_e/app_icon_concept.png
+design/style_e/icon_mask_preview.png
+

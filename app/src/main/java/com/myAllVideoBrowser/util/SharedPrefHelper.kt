@@ -58,6 +58,14 @@ class SharedPrefHelper @Inject constructor(
         private const val IS_ADBLOCK_ON = "IS_ADBLOCK_ON"
         private const val IS_DOWNLOAD_SUBTITLES = "IS_DOWNLOAD_SUBTITLES"
         private const val LAST_SUPPORT_DIALOG_SHOWN_TIME = "LAST_SUPPORT_DIALOG_SHOWN_TIME"
+        private const val VIDEO_SORT_MODE = "VIDEO_SORT_MODE"
+        private const val IS_CLIPBOARD_BANNER_ENABLED = "IS_CLIPBOARD_BANNER_ENABLED"
+        private const val IS_PRIVATE_VAULT_LOCK_ENABLED = "IS_PRIVATE_VAULT_LOCK_ENABLED"
+        private const val PRIVATE_VAULT_PIN_SALT = "PRIVATE_VAULT_PIN_SALT"
+        private const val PRIVATE_VAULT_PIN_HASH = "PRIVATE_VAULT_PIN_HASH"
+        private const val USER_AGENT_PRESET = "USER_AGENT_PRESET"
+        private const val CUSTOM_USER_AGENT = "CUSTOM_USER_AGENT"
+        private const val PLAYER_PLAYBACK_SPEED = "PLAYER_PLAYBACK_SPEED"
     }
 
     private val gson = Gson()
@@ -166,7 +174,7 @@ class SharedPrefHelper @Inject constructor(
 
         return sharedPreferences.getBoolean(
             IS_DARK_MODE,
-            true
+            false
         )
     }
 
@@ -489,6 +497,90 @@ class SharedPrefHelper @Inject constructor(
     fun setLastSupportDialogShownTime(time: Long) {
         sharedPreferences.edit {
             putLong(LAST_SUPPORT_DIALOG_SHOWN_TIME, time)
+        }
+    }
+
+    fun getVideoSortMode(): String {
+        return sharedPreferences.getString(VIDEO_SORT_MODE, "NEWEST") ?: "NEWEST"
+    }
+
+    fun setVideoSortMode(mode: String) {
+        sharedPreferences.edit {
+            putString(VIDEO_SORT_MODE, mode)
+        }
+    }
+
+    fun getIsClipboardBannerEnabled(): Boolean {
+        return sharedPreferences.getBoolean(IS_CLIPBOARD_BANNER_ENABLED, true)
+    }
+
+    fun setIsClipboardBannerEnabled(enabled: Boolean) {
+        sharedPreferences.edit {
+            putBoolean(IS_CLIPBOARD_BANNER_ENABLED, enabled)
+        }
+    }
+
+    fun getIsPrivateVaultLockEnabled(): Boolean {
+        return sharedPreferences.getBoolean(IS_PRIVATE_VAULT_LOCK_ENABLED, false)
+    }
+
+    fun setIsPrivateVaultLockEnabled(enabled: Boolean) {
+        sharedPreferences.edit {
+            putBoolean(IS_PRIVATE_VAULT_LOCK_ENABLED, enabled)
+        }
+    }
+
+    fun getPrivateVaultPinSalt(): String {
+        return sharedPreferences.getString(PRIVATE_VAULT_PIN_SALT, "") ?: ""
+    }
+
+    fun getPrivateVaultPinHash(): String {
+        return sharedPreferences.getString(PRIVATE_VAULT_PIN_HASH, "") ?: ""
+    }
+
+    fun setPrivateVaultPin(salt: String, hash: String) {
+        sharedPreferences.edit {
+            putString(PRIVATE_VAULT_PIN_SALT, salt)
+            putString(PRIVATE_VAULT_PIN_HASH, hash)
+        }
+    }
+
+    fun clearPrivateVaultPin() {
+        sharedPreferences.edit {
+            putBoolean(IS_PRIVATE_VAULT_LOCK_ENABLED, false)
+            remove(PRIVATE_VAULT_PIN_SALT)
+            remove(PRIVATE_VAULT_PIN_HASH)
+        }
+    }
+
+    fun getUserAgentPreset(): String {
+        return sharedPreferences.getString(USER_AGENT_PRESET, UserAgentPreset.DEFAULT.key)
+            ?: UserAgentPreset.DEFAULT.key
+    }
+
+    fun setUserAgentPreset(presetKey: String) {
+        sharedPreferences.edit {
+            putString(USER_AGENT_PRESET, presetKey)
+        }
+    }
+
+    fun getCustomUserAgent(): String {
+        return sharedPreferences.getString(CUSTOM_USER_AGENT, "") ?: ""
+    }
+
+    fun setCustomUserAgent(ua: String) {
+        sharedPreferences.edit {
+            putString(CUSTOM_USER_AGENT, ua.trim())
+        }
+    }
+
+    fun getPlayerPlaybackSpeed(): Float {
+        return sharedPreferences.getFloat(PLAYER_PLAYBACK_SPEED, 1.0f).coerceIn(0.5f, 2.0f)
+    }
+
+    fun setPlayerPlaybackSpeed(speed: Float) {
+        sharedPreferences.edit {
+            putFloat(PLAYER_PLAYBACK_SPEED, speed.coerceIn(0.5f, 2.0f))
         }
     }
 

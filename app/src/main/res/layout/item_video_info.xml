@@ -23,9 +23,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginVertical="8dp"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="0dp"
-        app:strokeColor="?attr/colorOutlineVariant"
+        app:cardBackgroundColor="@color/style_e_glass_card_top"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="3dp"
+        app:strokeColor="@color/style_e_glass_stroke_bright"
         app:strokeWidth="1dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -33,13 +34,27 @@
             android:layout_height="wrap_content"
             android:padding="16dp">
 
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/cb_batch_select"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/select_all"
+                android:minWidth="0dp"
+                android:minHeight="0dp"
+                app:layout_constraintBottom_toBottomOf="@id/video_title_layout"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/video_title_layout" />
+
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/video_title_layout"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
                 android:hint="@string/video_title_edit"
                 app:endIconMode="clear_text"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@id/cb_batch_select"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -50,6 +65,68 @@
                     android:inputType="text"
                     android:singleLine="true" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <HorizontalScrollView
+                android:id="@+id/layout_badges_scroll"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:layout_marginEnd="8dp"
+                android:scrollbars="none"
+                app:layout_constraintBottom_toBottomOf="@id/video_title_rename_button"
+                app:layout_constraintEnd_toStartOf="@id/video_title_rename_button"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/video_title_rename_button">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/badge_stream_type"
+                        style="@style/TextAppearance.Material3.LabelSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_badge_pill"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:textStyle="bold"
+                        tools:text="HLS" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/badge_resolution"
+                        style="@style/TextAppearance.Material3.LabelSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_badge_pill"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="?attr/colorPrimary"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:text="1080P"
+                        tools:visibility="visible" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/badge_size_duration"
+                        style="@style/TextAppearance.Material3.LabelSmall"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_badge_pill"
+                        android:paddingHorizontal="8dp"
+                        android:paddingVertical="4dp"
+                        android:textColor="?attr/colorOnSecondaryContainer"
+                        android:visibility="gone"
+                        tools:text="45.2 MB · 08:15"
+                        tools:visibility="visible" />
+
+                </LinearLayout>
+            </HorizontalScrollView>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/video_title_rename_button"
@@ -66,14 +143,14 @@
                 style="@style/TextAppearance.Material3.BodySmall"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:ellipsize="middle"
                 android:maxLines="1"
-                android:text="@{viewModel.selectedFormatUrl}"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/video_title_rename_button" />
+                app:layout_constraintTop_toBottomOf="@id/video_title_rename_button"
+                tools:text="https://cdn.example.com/master.m3u8" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/typeTextView"
@@ -103,8 +180,8 @@
                 android:id="@+id/audio_only_checkbox"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Only Audio"
                 android:checked="@{videoInfo.isAudioOnlyExtract}"
+                android:text="@string/only_audio"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/sizeTextView" />
 
@@ -117,42 +194,70 @@
                 app:layout_constraintTop_toBottomOf="@id/audio_only_checkbox"
                 tools:listitem="@android:layout/simple_list_item_1" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/tv_preview"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
+            <LinearLayout
+                android:id="@+id/layout_secondary_actions"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:onClick="@{() -> dialogListener.onPreviewVideo(videoInfo, viewModel.selectedFormats.get(videoInfo.id), false)}"
-                android:text="@string/dialog_preview_video"
-                app:icon="@drawable/ic_video_24dp"
-                app:layout_constraintEnd_toStartOf="@+id/tv_share"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/candidatesList" />
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:orientation="horizontal"
+                app:layout_constraintTop_toBottomOf="@id/candidatesList">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/tv_share"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:onClick="@{() -> dialogListener.onFormatUrlShare(videoInfo, viewModel.selectedFormats.get(videoInfo.id))}"
-                android:text="@string/share_link"
-                app:icon="@drawable/share_24px"
-                app:layout_constraintBottom_toBottomOf="@id/tv_preview"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@id/tv_preview"
-                app:layout_constraintTop_toTopOf="@id/tv_preview" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tv_preview"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:onClick="@{() -> dialogListener.onPreviewVideo(videoInfo, viewModel.selectedFormats.get(videoInfo.id), false)}"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/dialog_preview_video"
+                    app:icon="@drawable/ic_video_24dp"
+                    app:iconGravity="textStart" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tv_copy_url"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/copy_direct_url"
+                    app:icon="@drawable/ic_copy_24px"
+                    app:iconGravity="textStart" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tv_share"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:onClick="@{() -> dialogListener.onFormatUrlShare(videoInfo, viewModel.selectedFormats.get(videoInfo.id))}"
+                    android:paddingHorizontal="4dp"
+                    android:text="@string/share_link"
+                    app:icon="@drawable/share_24px"
+                    app:iconGravity="textStart" />
+
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_download"
-                style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="44dp"
                 android:layout_marginTop="8dp"
+                android:background="@drawable/bg_btn_indigo_gradient"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
                 android:onClick="@{() -> dialogListener.onDownloadVideo(videoInfo, viewModel.selectedFormats.get(videoInfo.id), viewModel.formatsTitles.get(videoInfo.id))}"
+                android:stateListAnimator="@null"
                 android:text="@string/dialog_download_video"
+                android:textColor="@color/style_e_on_primary"
+                android:textStyle="bold"
+                app:backgroundTint="@null"
                 app:icon="@drawable/ic_download_24dp"
-                app:layout_constraintTop_toBottomOf="@id/tv_preview" />
+                app:iconGravity="textStart"
+                app:iconTint="@color/style_e_on_primary"
+                app:layout_constraintTop_toBottomOf="@id/layout_secondary_actions" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </com.google.android.material.card.MaterialCardView>

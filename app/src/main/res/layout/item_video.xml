@@ -27,7 +27,6 @@
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/card_video"
-        style="?attr/materialCardViewElevatedStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="12dp"
@@ -35,9 +34,12 @@
         android:clickable="true"
         android:focusable="true"
         android:onClick="@{() -> videoListener.onItemClicked(localVideo)}"
-        app:cardBackgroundColor="?attr/colorSurfaceContainerLow"
-        app:cardCornerRadius="16dp"
-        app:strokeWidth="0dp">
+        app:cardBackgroundColor="@color/style_e_glass_card_top"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="3dp"
+        app:rippleColor="@color/style_e_ripple"
+        app:strokeColor="@color/style_e_glass_stroke_bright"
+        app:strokeWidth="1dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
@@ -57,10 +59,10 @@
 
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/iv_thumbnail"
-                android:layout_width="80dp"
-                android:layout_height="80dp"
+                android:layout_width="78dp"
+                android:layout_height="78dp"
                 android:adjustViewBounds="true"
-                android:background="?attr/colorSurfaceVariant"
+                android:background="@color/style_e_primary_container"
                 android:importantForAccessibility="no"
                 android:scaleType="centerCrop"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -73,71 +75,96 @@
                 android:layout_width="22dp"
                 android:layout_height="22dp"
                 android:layout_margin="4dp"
-                android:background="@drawable/rounded_corner"
-                android:backgroundTint="?attr/colorSurface"
-                android:padding="2dp"
+                android:background="@drawable/bg_badge_pill"
                 android:importantForAccessibility="no"
+                android:padding="3dp"
                 android:src="@drawable/domino_mask_24px"
                 android:visibility="@{localVideo.isPrivate ? View.VISIBLE : View.GONE}"
-                app:tint="?attr/colorPrimary"
                 app:layout_constraintBottom_toBottomOf="@id/iv_thumbnail"
-                app:layout_constraintEnd_toEndOf="@id/iv_thumbnail" />
+                app:layout_constraintEnd_toEndOf="@id/iv_thumbnail"
+                app:tint="@color/style_e_primary" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tv_name"
                 style="@style/TextAppearance.Material3.TitleMedium"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginEnd="8dp"
+                android:layout_marginStart="14dp"
+                android:layout_marginEnd="6dp"
                 android:ellipsize="end"
                 android:maxLines="2"
                 android:text="@{localVideo.name}"
                 android:textAlignment="viewStart"
+                android:textColor="@color/style_e_text_primary"
+                android:textStyle="bold"
                 app:layout_constraintBottom_toTopOf="@id/tv_size"
                 app:layout_constraintEnd_toStartOf="@+id/iv_more"
                 app:layout_constraintStart_toEndOf="@id/iv_thumbnail"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintVertical_chainStyle="packed"
-                tools:text="Video_file_name_very_long_title_example.mp4" />
+                tools:text="大象梦境_高清演示.mp4" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/tv_size"
                 style="@style/TextAppearance.Material3.BodySmall"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="4dp"
+                android:layout_marginStart="14dp"
+                android:layout_marginTop="6dp"
                 android:text="@{localVideo.size}"
-                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textColor="@color/style_e_text_secondary"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toEndOf="@id/iv_thumbnail"
                 app:layout_constraintTop_toBottomOf="@id/tv_name"
-                tools:text="12.5 MB" />
+                tools:text="44.9 MB" />
 
             <ImageView
                 android:id="@+id/iv_private_icon"
-                android:layout_width="18dp"
-                android:layout_height="18dp"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
                 android:layout_marginStart="6dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/domino_mask_24px"
                 android:visibility="@{localVideo.isPrivate ? View.VISIBLE : View.GONE}"
-                app:tint="?attr/colorPrimary"
                 app:layout_constraintBottom_toBottomOf="@id/tv_size"
                 app:layout_constraintStart_toEndOf="@id/tv_size"
-                app:layout_constraintTop_toTopOf="@id/tv_size" />
+                app:layout_constraintTop_toTopOf="@id/tv_size"
+                app:tint="@color/style_e_primary" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/tv_resume_progress"
+                style="@style/TextAppearance.Material3.LabelSmall"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="4dp"
+                android:background="@drawable/bg_badge_pill"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
+                android:text="@{localVideo.resumeProgressText}"
+                android:textColor="@color/style_e_primary_deep"
+                android:textStyle="bold"
+                android:visibility="@{localVideo.resumeProgressText.isEmpty() ? View.GONE : View.VISIBLE}"
+                app:layout_constrainedWidth="true"
+                app:layout_constraintBottom_toBottomOf="@id/tv_size"
+                app:layout_constraintEnd_toStartOf="@id/iv_more"
+                app:layout_constraintHorizontal_bias="0.0"
+                app:layout_constraintStart_toEndOf="@id/iv_private_icon"
+                app:layout_constraintTop_toTopOf="@id/tv_size"
+                tools:text="02:15 / 10:00" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/iv_more"
                 style="@style/Widget.Material3.Button.IconButton"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
                 android:contentDescription="@string/menu"
                 android:onClick="@{(view) -> videoListener.onMenuClicked(view, localVideo)}"
                 android:visibility="@{isSelectionMode ? View.GONE : View.VISIBLE}"
                 app:icon="@drawable/ic_more_24dp"
-                app:iconTint="?attr/colorOnSurfaceVariant"
+                app:iconTint="@color/style_e_text_secondary"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintRight_toRightOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />

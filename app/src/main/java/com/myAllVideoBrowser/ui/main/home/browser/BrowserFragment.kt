@@ -475,7 +475,7 @@ class BrowserFragment : BaseFragment(), BrowserServicesProvider {
             }
 
             backPressedOnce = true
-            Toast.makeText(requireContext(), "Press Back Again to exit", Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), R.string.press_back_again_to_exit, Toast.LENGTH_SHORT).show()
 
             Handler(Looper.getMainLooper()).postDelayed({
                 backPressedOnce = false

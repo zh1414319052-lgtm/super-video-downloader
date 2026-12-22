@@ -82,6 +82,19 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
+    androidResources {
+        localeFilters += listOf(
+            "en",
+            "zh",
+            "zh-rCN",
+            "zh-rSG",
+            "zh-rTW",
+            "zh-rHK",
+            "b+zh+Hans",
+            "b+zh+Hant"
+        )
+    }
+
     // Dependencies Info
     dependenciesInfo {
         includeInApk = false
@@ -134,8 +147,8 @@ android {
         applicationId = "com.myAllVideoBrowser"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 536
-        versionName = "0.9.2.2.1"
+        versionCode = 570
+        versionName = "0.9.2.2.2-haoke.3"
 
         if (isSingleAbiRequested) {
             splits {
@@ -202,9 +215,6 @@ android {
 
     // Test Options
     testOptions {
-        unitTests.all {
-            it.exclude("**/*")
-        }
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
@@ -400,7 +410,6 @@ val buildRustAdblock = tasks.register("buildRustAdblock") {
 
     doLast {
         val isWindows = org.gradle.internal.os.OperatingSystem.current().isWindows
-        val executableSuffix = if (isWindows) ".exe" else ""
 
         val toolchainPath = "${ndkPath}/toolchains/llvm/prebuilt/${ndkPrebuiltFolder}/bin"
         val apiLevel = "24"
@@ -414,13 +423,19 @@ val buildRustAdblock = tasks.register("buildRustAdblock") {
         targetsToBuild.forEach { arch ->
             println("🦀 Compiling Rust specifically for ${arch.abi}...")
 
-            val linkerBinary = if (arch.abi == "armeabi-v7a") {
-                "armv7a-linux-androideabi$apiLevel-clang$executableSuffix"
+            val linkerBase = if (arch.abi == "armeabi-v7a") {
+                "armv7a-linux-androideabi$apiLevel-clang"
             } else {
-                "${arch.target}$apiLevel-clang$executableSuffix"
+                "${arch.target}$apiLevel-clang"
             }
 
-            val linkerPath = "$toolchainPath/$linkerBinary"
+            val linkerPath = if (isWindows) {
+                val cmdCandidate = "$toolchainPath/$linkerBase.cmd"
+                val exeCandidate = "$toolchainPath/$linkerBase.exe"
+                if (file(cmdCandidate).exists()) cmdCandidate else exeCandidate
+            } else {
+                "$toolchainPath/$linkerBase"
+            }
 
             if (!file(linkerPath).exists()) {
                 throw GradleException("✗ Rust Linker not found at: $linkerPath")
@@ -673,17 +688,25 @@ goTargets.forEach { arch ->
         workingDir(builderDir)
 
         val apiLevel = 21
-        val toolchainPath = "${ndkPath}/toolchains/llvm/prebuilt/${ndkPrebuiltFolder}"
-        val compiler = "${toolchainPath}/bin/${arch.target}${apiLevel}-clang"
+        val isWindows = org.gradle.internal.os.OperatingSystem.current().isWindows
+        val toolchainPath = "${ndkPath}/toolchains/llvm/prebuilt/${ndkPrebuiltFolder}".replace("\\", "/")
+        val compilerBase = "${toolchainPath}/bin/${arch.target}${apiLevel}-clang"
+        val compiler = if (isWindows && file("$compilerBase.cmd").exists()) {
+            "$compilerBase.cmd"
+        } else {
+            compilerBase
+        }
         val sysroot = "${toolchainPath}/sysroot"
 
         environment("CGO_ENABLED", "1")
         environment("GOOS", "android")
         environment("GOARCH", arch.goArch)
         environment("CC", compiler)
+        environment("CGO_CFLAGS_ALLOW", ".*")
+        environment("CGO_LDFLAGS_ALLOW", ".*")
         environment("CGO_CFLAGS", "--sysroot=${sysroot}")
 
-        val v2rayLibPath = "${project.rootDir}/v2ray-src/libs"
+        val v2rayLibPath = "${project.rootDir}/v2ray-src/libs".replace("\\", "/")
         environment(
             "CGO_LDFLAGS",
             "--sysroot=${sysroot} -llog -Wl,-z,max-page-size=16384 -L$v2rayLibPath"

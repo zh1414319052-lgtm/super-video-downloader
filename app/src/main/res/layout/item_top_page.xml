@@ -13,52 +13,44 @@
             type="com.myAllVideoBrowser.ui.component.adapter.TopPageAdapter.TopPagesListener" />
     </data>
 
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_frost_card"
         android:clickable="true"
+        android:elevation="3dp"
         android:focusable="true"
+        android:foreground="?attr/selectableItemBackground"
+        android:gravity="center"
+        android:minHeight="84dp"
         android:onClick="@{() -> listener.onItemClicked(pageInfo)}"
-        app:cardBackgroundColor="?attr/colorSurface"
-        app:cardElevation="0dp"
-        app:rippleColor="?attr/colorControlHighlight"
-        app:strokeWidth="0dp">
+        android:orientation="vertical"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="12dp">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/img_icon"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:importantForAccessibility="no"
+            android:padding="4dp"
+            android:scaleType="centerCrop"
+            app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.rounded" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/tv_name"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:padding="8dp">
+            android:layout_marginTop="7dp"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:text="@{pageInfo.getTitleFiltered()}"
+            android:textAlignment="center"
+            android:textColor="@color/style_e_text_primary"
+            android:textSize="12sp"
+            tools:text="哔哩哔哩" />
 
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/img_icon"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:padding="8dp"
-                android:importantForAccessibility="no"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.App.rounded" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/tv_name"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@{pageInfo.getTitleFiltered()}"
-                android:textAlignment="center"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="@dimen/text_tiny"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/img_icon"
-                tools:text="Youtube" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
 
 </layout>

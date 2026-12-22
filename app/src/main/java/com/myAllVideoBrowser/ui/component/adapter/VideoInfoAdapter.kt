@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import androidx.databinding.DataBindingUtil
@@ -23,25 +24,66 @@ class VideoInfoAdapter(
     private var videoInfoList: List<VideoInfo>,
     private val model: VideoDetectionTabViewModel,
     private val downloadVideoListener: DownloadTabListener,
-    private val appUtil: AppUtil
+    private val appUtil: AppUtil,
+    private val onSelectionChanged: (Int) -> Unit = {}
 ) :
     RecyclerView.Adapter<VideoInfoAdapter.VideoInfoViewHolder>() {
 
-    class VideoInfoViewHolder(
+    companion object {
+        private const val PAYLOAD_BATCH_SELECT = "payload_batch_select"
+    }
+
+    private val selectedVideoIds = LinkedHashSet<String>()
+
+    fun getSelectedCount(): Int = selectedVideoIds.size
+
+    fun isAllSelected(): Boolean =
+        videoInfoList.isNotEmpty() && selectedVideoIds.size == videoInfoList.size
+
+    fun selectAll() {
+        selectedVideoIds.clear()
+        videoInfoList.forEach { selectedVideoIds.add(it.id) }
+        if (videoInfoList.isNotEmpty()) {
+            notifyItemRangeChanged(0, videoInfoList.size, PAYLOAD_BATCH_SELECT)
+        }
+        onSelectionChanged(selectedVideoIds.size)
+    }
+
+    fun clearSelection() {
+        if (selectedVideoIds.isEmpty()) return
+        selectedVideoIds.clear()
+        if (videoInfoList.isNotEmpty()) {
+            notifyItemRangeChanged(0, videoInfoList.size, PAYLOAD_BATCH_SELECT)
+        }
+        onSelectionChanged(0)
+    }
+
+    fun getSelectedVideosInOrder(): List<VideoInfo> {
+        return videoInfoList.filter { it.id in selectedVideoIds }
+    }
+
+    private fun setItemSelected(videoId: String, checked: Boolean) {
+        val changed = if (checked) {
+            selectedVideoIds.add(videoId)
+        } else {
+            selectedVideoIds.remove(videoId)
+        }
+        if (changed) {
+            onSelectionChanged(selectedVideoIds.size)
+        }
+    }
+
+    inner class VideoInfoViewHolder(
         val binding: ItemVideoInfoBinding,
         val model: VideoDetectionTabViewModel,
         private val candidateFormatListener: DownloadTabListener,
         private val appUtil: AppUtil
     ) :
         RecyclerView.ViewHolder(binding.root) {
+
         private val selectedFormatsObserver = Observer<Map<String, String>> { selectedFormatsMap ->
             val currentVideoInfo = binding.videoInfo ?: return@Observer
-
-            val curSelected = selectedFormatsMap[currentVideoInfo.id]
-            val foundFormat = currentVideoInfo.formats.allFormats().find { it.format == curSelected }
-            if (foundFormat != null) {
-                model.setSelectedFormatUrl(foundFormat.url ?: "")
-            }
+            updateSelectedFormatMeta(currentVideoInfo, selectedFormatsMap[currentVideoInfo.id])
         }
 
         private val textWatcher = object : TextWatcher {
@@ -58,6 +100,72 @@ class VideoInfoAdapter(
             override fun afterTextChanged(s: Editable?) {}
         }
         private var isCallbackAdded = false
+
+        fun bindBatchSelectionOnly(videoId: String) {
+            binding.cbBatchSelect.setOnCheckedChangeListener(null)
+            binding.cbBatchSelect.isChecked = videoId in selectedVideoIds
+            binding.cbBatchSelect.setOnCheckedChangeListener { _, isChecked ->
+                setItemSelected(videoId, isChecked)
+            }
+        }
+
+        private fun updateSelectedFormatMeta(info: VideoInfo, selectedFormatKey: String?) {
+            val ctx = binding.root.context
+            val formats = info.formats.allFormats()
+            val foundFormat = formats.find { it.format == selectedFormatKey }
+                ?: formats.lastOrNull()
+
+            val displayUrl = if (foundFormat?.url?.isNotBlank() == true) {
+                foundFormat.url
+            } else if (info.isRegularDownload) {
+                info.firstUrlToString
+            } else {
+                ""
+            }
+            binding.urlTextView.text = displayUrl
+
+            val resolutionText = if (foundFormat?.format != null) {
+                CandidatesListRecyclerViewAdapter.makeShortFormatLabel(
+                    foundFormat.format,
+                    info.isDetectedBySuperX,
+                    ctx
+                )
+            } else {
+                ""
+            }
+            if (resolutionText.isNotBlank() &&
+                resolutionText != ctx.getString(R.string.format_error_label)
+            ) {
+                binding.badgeResolution.text = resolutionText
+                binding.badgeResolution.visibility = View.VISIBLE
+            } else {
+                binding.badgeResolution.visibility = View.GONE
+            }
+
+            val sizeBytes = when {
+                (foundFormat?.fileSizeApproximate ?: 0L) > 0L -> foundFormat!!.fileSizeApproximate
+                (foundFormat?.fileSize ?: 0L) > 0L -> foundFormat!!.fileSize
+                else -> 0L
+            }
+            val sizeStr = if (sizeBytes > 0L) FileUtil.getFileSizeReadable(sizeBytes.toDouble()) else ""
+            val durationStr = CandidatesListRecyclerViewAdapter.formatDuration(foundFormat?.duration ?: 0L)
+
+            val metaParts = listOf(sizeStr, durationStr).filter { it.isNotBlank() }
+            if (metaParts.isNotEmpty()) {
+                binding.badgeSizeDuration.text = metaParts.joinToString(" · ")
+                binding.badgeSizeDuration.visibility = View.VISIBLE
+            } else {
+                binding.badgeSizeDuration.visibility = View.GONE
+            }
+
+            if (sizeBytes > 0L) {
+                binding.sizeTextView.text = ctx.getString(R.string.download_size_format, sizeStr)
+                binding.sizeTextView.visibility = View.VISIBLE
+            } else {
+                binding.sizeTextView.text = ""
+                binding.sizeTextView.visibility = View.GONE
+            }
+        }
 
         @SuppressLint("ClickableViewAccessibility", "SetTextI18n")
         fun bind(info: VideoInfo) {
@@ -76,33 +184,34 @@ class VideoInfoAdapter(
                 }
                 model.setSelectedFormats(frmts)
 
-                if (info.isRegularDownload) {
-                    model.setSelectedFormatUrl(info.firstUrlToString)
-                } else {
-                    model.setSelectedFormatUrl(info.formats.allFormats().lastOrNull()?.url ?: "")
-                }
-
                 videoInfo = info
+                val ctx = root.context
+                val isMpd = info.isMpd || info.formats.allFormats().firstOrNull()?.isMpd == true
+                val shortStreamBadge = when {
+                    isMpd -> "DASH"
+                    info.isM3u8 || info.isMaster -> "HLS"
+                    info.isRegularDownload -> "MP4"
+                    else -> "MEDIA"
+                }
+                badgeStreamType.text = shortStreamBadge
+
                 val typeText = if (info.isM3u8 || info.isMpd) {
-                    val isMpd = info.formats.allFormats().firstOrNull()?.isMpd == true
-                    if (isMpd) "MPD List" else "M3U8 List"
+                    if (isMpd) ctx.getString(R.string.stream_type_mpd_list)
+                    else ctx.getString(R.string.stream_type_m3u8_list)
                 } else if (info.isMaster) {
-                    val isMpd = info.formats.allFormats().firstOrNull()?.isMpd == true
-                    if (isMpd) "MPD Master List" else "M3U8 Mater List"
+                    if (isMpd) ctx.getString(R.string.stream_type_mpd_master_list)
+                    else ctx.getString(R.string.stream_type_m3u8_master_list)
                 } else if (info.isRegularDownload) {
-                    "Regular MP4 Download"
+                    ctx.getString(R.string.stream_type_regular_mp4)
                 } else {
                     ""
                 }
-
-                if (info.isRegularDownload) {
-                    val fileSize = info.formats.allFormats().firstOrNull()?.fileSize
-                    if (fileSize != null) {
-                        val size = FileUtil.getFileSizeReadable(fileSize.toDouble())
-                        sizeTextView.text = "Download Size: $size"
-                    }
-                }
                 typeTextView.text = typeText
+
+                updateSelectedFormatMeta(info, frmts[info.id])
+
+                bindBatchSelectionOnly(info.id)
+
                 videoTitleRenameButton.setOnClickListener {
                     videoTitleEdit.requestFocus()
                     this.videoTitleEdit.selectAll()
@@ -140,6 +249,13 @@ class VideoInfoAdapter(
                     info.isAudioOnlyExtract = isChecked
                 }
 
+                tvCopyUrl.setOnClickListener {
+                    val curFormat = model.selectedFormats.get()?.get(info.id)
+                        ?: info.formats.allFormats().lastOrNull()?.format
+                        ?: ""
+                    candidateFormatListener.onCopyFormatUrl(info, curFormat)
+                }
+
                 dialogListener = object : DownloadTabListener {
                     override fun onCancel() {
                         candidateFormatListener.onCancel()
@@ -157,15 +273,21 @@ class VideoInfoAdapter(
                         return candidateFormatListener.onFormatUrlShare(videoInfo, format)
                     }
 
+                    override fun onCopyFormatUrl(videoInfo: VideoInfo, format: String): Boolean {
+                        return candidateFormatListener.onCopyFormatUrl(videoInfo, format)
+                    }
+
+                    override fun onBatchDownloadVideos(items: List<Triple<VideoInfo, String, String>>) {
+                        candidateFormatListener.onBatchDownloadVideos(items)
+                    }
+
                     override fun onDownloadVideo(
                         videoInfo: VideoInfo,
                         format: String,
                         videoTitle: String
                     ) {
-                        val text = model.formatsTitles.get()?.get(videoInfo.id)
-                        if (text != null) {
-                            candidateFormatListener.onDownloadVideo(videoInfo, format, text)
-                        }
+                        val text = model.formatsTitles.get()?.get(videoInfo.id) ?: videoTitle
+                        candidateFormatListener.onDownloadVideo(videoInfo, format, text)
                     }
 
                     override fun onSelectFormat(videoInfo: VideoInfo, format: String) {
@@ -210,6 +332,18 @@ class VideoInfoAdapter(
         holder.bind(videoInfo)
     }
 
+    override fun onBindViewHolder(
+        holder: VideoInfoViewHolder,
+        position: Int,
+        payloads: MutableList<Any>
+    ) {
+        if (payloads.contains(PAYLOAD_BATCH_SELECT)) {
+            holder.bindBatchSelectionOnly(videoInfoList[position].id)
+            return
+        }
+        super.onBindViewHolder(holder, position, payloads)
+    }
+
     override fun onViewAttachedToWindow(holder: VideoInfoViewHolder) {
         super.onViewAttachedToWindow(holder)
         holder.addCallback()
@@ -220,12 +354,14 @@ class VideoInfoAdapter(
         holder.removeCallback()
     }
 
-
     override fun getItemCount(): Int = videoInfoList.size
 
     fun setData(localVideos: List<VideoInfo>) {
         val newList = localVideos.reversed()
         val oldList = this.videoInfoList
+        val validIds = newList.map { it.id }.toSet()
+        selectedVideoIds.retainAll(validIds)
+
         val diffCallback = object : DiffUtil.Callback() {
             override fun getOldListSize(): Int = oldList.size
             override fun getNewListSize(): Int = newList.size
@@ -241,5 +377,6 @@ class VideoInfoAdapter(
         val diffResult = DiffUtil.calculateDiff(diffCallback)
         this.videoInfoList = newList
         diffResult.dispatchUpdatesTo(this)
+        onSelectionChanged(selectedVideoIds.size)
     }
 }

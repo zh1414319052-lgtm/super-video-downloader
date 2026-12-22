@@ -3,11 +3,13 @@ package com.myAllVideoBrowser.ui.main.progress
 import android.content.Context
 import androidx.annotation.VisibleForTesting
 import androidx.lifecycle.viewModelScope
+import com.myAllVideoBrowser.R
 import com.myAllVideoBrowser.data.local.VideoMetadataManager
 import com.myAllVideoBrowser.data.local.room.entity.ProgressInfo
 import com.myAllVideoBrowser.data.local.room.entity.VideoInfo
 import com.myAllVideoBrowser.data.repository.ProgressRepository
 import com.myAllVideoBrowser.ui.main.base.BaseViewModel
+import com.myAllVideoBrowser.util.AppLanguageHelper
 import com.myAllVideoBrowser.util.ContextUtils
 import com.myAllVideoBrowser.util.SharedPrefHelper
 import com.myAllVideoBrowser.util.SingleLiveEvent
@@ -114,9 +116,79 @@ class ProgressViewModel @Inject constructor(
         }
     }
 
+    fun pauseAllDownloads(onComplete: (Int) -> Unit = {}) {
+        viewModelScope.launch(singleThreadExecutor) {
+            val ctx = ContextUtils.getApplicationContext()
+            val pausableStates = setOf(
+                VideoTaskState.DOWNLOADING,
+                VideoTaskState.PREPARE,
+                VideoTaskState.START,
+                VideoTaskState.PENDING,
+                VideoTaskState.ENQUEUE,
+                VideoTaskState.PROXYREADY
+            )
+            var count = 0
+            for (info in _progressInfos.value) {
+                if (!info.isLive && info.downloadStatus in pausableStates) {
+                    val video = VideoMetadataManager.getVideoInfo(info.id) ?: continue
+                    saveProgressInfo(info.copy(downloadStatus = VideoTaskState.PAUSE))
+                    systemDownloadManager.pauseDownload(ctx, video)
+                    count++
+                }
+            }
+            withContext(Dispatchers.Main) {
+                onComplete(count)
+            }
+        }
+    }
+
+    fun resumeAllDownloads(onComplete: (Int) -> Unit = {}) {
+        viewModelScope.launch(singleThreadExecutor) {
+            val ctx = ContextUtils.getApplicationContext()
+            var count = 0
+            for (info in _progressInfos.value) {
+                if (info.downloadStatus == VideoTaskState.PAUSE) {
+                    val video = VideoMetadataManager.getVideoInfo(info.id) ?: continue
+                    saveProgressInfo(info.copy(downloadStatus = VideoTaskState.PREPARE))
+                    systemDownloadManager.resumeDownload(ctx, video)
+                    count++
+                }
+            }
+            withContext(Dispatchers.Main) {
+                onComplete(count)
+            }
+        }
+    }
+
+    fun retryFailedDownloads(onComplete: (Int) -> Unit = {}) {
+        viewModelScope.launch(singleThreadExecutor) {
+            val ctx = ContextUtils.getApplicationContext()
+            val retryStates = setOf(
+                VideoTaskState.ERROR,
+                VideoTaskState.ENOSPC,
+                VideoTaskState.CANCELED
+            )
+            var count = 0
+            for (info in _progressInfos.value) {
+                if (info.downloadStatus in retryStates) {
+                    val video = VideoMetadataManager.getVideoInfo(info.id) ?: continue
+                    saveProgressInfo(info.copy(downloadStatus = VideoTaskState.PREPARE))
+                    systemDownloadManager.resumeDownload(ctx, video)
+                    count++
+                }
+            }
+            withContext(Dispatchers.Main) {
+                onComplete(count)
+            }
+        }
+    }
+
     fun downloadVideo(context: Context?, videoInfo: VideoInfo?) {
         viewModelScope.launch(singleThreadExecutor) {
             videoInfo?.let {
+                val ctx = context ?: ContextUtils.getApplicationContext()
+                val enqueuedText = AppLanguageHelper.localizedContext(ctx)
+                    .getString(R.string.download_enqueued)
                 val progressInfo = ProgressInfo(
                     id = it.id,
                     downloadId = it.id.hashCode().toLong(),
@@ -126,12 +198,11 @@ class ProgressViewModel @Inject constructor(
                     isRegularDownload = it.isRegularDownload,
                     isDetectedBySuperX = it.isDetectedBySuperX,
                     downloadStatus = VideoTaskState.ENQUEUE,
-                    infoLine = "ENQUEUED"
+                    infoLine = enqueuedText
                 )
 
                 saveProgressInfo(progressInfo)
 
-                val ctx = context ?: ContextUtils.getApplicationContext()
                 systemDownloadManager.startDownload(ctx, it)
             }
         }

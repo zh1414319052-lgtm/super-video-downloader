@@ -26,17 +26,23 @@ object AdBlockBindingAdapters {
 
         when {
             list.isDownloadFailed -> {
-                view.text = "Status: ${view.context.getString(R.string.download_error)}"
+                view.text = view.context.getString(
+                    R.string.status_with_value,
+                    view.context.getString(R.string.download_error)
+                )
                 view.setTextColor(
                     MaterialColors.getColor(
                         view,
-                        com.google.android.material.R.attr.colorErrorContainer
+                        androidx.appcompat.R.attr.colorError
                     )
                 )
             }
 
             !list.isDownloaded -> {
-                view.text = "Status: ${view.context.getString(R.string.not_downloaded)}"
+                view.text = view.context.getString(
+                    R.string.status_with_value,
+                    view.context.getString(R.string.not_downloaded)
+                )
                 view.setTextColor(
                     MaterialColors.getColor(
                         view,
@@ -47,7 +53,7 @@ object AdBlockBindingAdapters {
 
             else -> {
                 view.text = "${view.context.getString(R.string.last_updated)}: ${
-                    DateUtils.formatDateTime(list.lastUpdated)
+                    DateUtils.formatDateTime(list.lastUpdated, view.context)
                 }"
                 view.setTextColor(
                     MaterialColors.getColor(

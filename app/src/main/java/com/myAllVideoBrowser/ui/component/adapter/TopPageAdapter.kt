@@ -7,14 +7,13 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
 import androidx.databinding.DataBindingUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.google.android.material.color.MaterialColors
 import com.myAllVideoBrowser.R
 import com.myAllVideoBrowser.data.local.room.entity.PageInfo
 import com.myAllVideoBrowser.databinding.ItemTopPageBinding
-import com.myAllVideoBrowser.util.ContextUtils
 
 class TopPageAdapter(
     context: Context,
@@ -33,16 +32,12 @@ class TopPageAdapter(
             val page = pageInfos[position]
             this?.pageInfo = page
             this?.listener = itemListener
-            
+
             val placeholder = AppCompatResources.getDrawable(
                 context, R.drawable.ic_browser
-            )?.apply {
+            )?.mutate()?.apply {
                 setColorFilter(
-                    MaterialColors.getColor(
-                        context,
-                        com.google.android.material.R.attr.colorOnSurfaceVariant,
-                        android.graphics.Color.GRAY
-                    ),
+                    ContextCompat.getColor(context, R.color.style_e_primary),
                     PorterDuff.Mode.SRC_IN
                 )
             }
@@ -65,7 +60,7 @@ class TopPageAdapter(
     override fun getItemId(position: Int) = try {
         pageInfos[position].hashCode().toLong()
     } catch (e: Throwable) {
-        0
+        0L
     }
 
     override fun getCount(): Int {

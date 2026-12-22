@@ -1,6 +1,9 @@
 package com.myAllVideoBrowser.ui.main.home.browser.webTab
 
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -67,6 +70,7 @@ import com.myAllVideoBrowser.util.AppLogger
 import com.myAllVideoBrowser.util.AppUtil
 import com.myAllVideoBrowser.util.DetectionLogger
 import com.myAllVideoBrowser.util.FileNameCleaner
+import com.myAllVideoBrowser.util.UserAgentHelper
 import com.myAllVideoBrowser.util.VideoUtils
 import com.myAllVideoBrowser.util.get
 import com.myAllVideoBrowser.util.proxy_utils.CustomProxyController
@@ -200,8 +204,23 @@ class WebTabFragment : BaseWebTabFragment() {
 
         tabViewModel.setUserAgent(
             webTab.getWebView()?.settings?.userAgentString
-                ?: BrowserFragment.MOBILE_USER_AGENT
+                ?: UserAgentHelper.resolveEffectiveUserAgent(
+                    mainActivity.sharedPrefHelper,
+                    mainActivity.settingsViewModel.isDesktopMode.get()
+                )
         )
+
+        mainActivity.settingsViewModel.userAgentChangedEvent.observe(viewLifecycleOwner) {
+            val isDesktop = mainActivity.settingsViewModel.isDesktopMode.get()
+            setUserAgentIsDesktop(isDesktop)
+            tabViewModel.setUserAgent(
+                webTab.getWebView()?.settings?.userAgentString
+                    ?: UserAgentHelper.resolveEffectiveUserAgent(
+                        mainActivity.sharedPrefHelper,
+                        isDesktop
+                    )
+            )
+        }
 
         val message = webTab.getMessage()
         if (message != null) {
@@ -395,7 +414,7 @@ class WebTabFragment : BaseWebTabFragment() {
             context?.let {
                 Toast.makeText(
                     it,
-                    "WebView provider not available. Please ensure Android System WebView is installed and enabled.",
+                    R.string.webview_provider_unavailable,
                     Toast.LENGTH_LONG
                 ).show()
             }
@@ -483,9 +502,10 @@ class WebTabFragment : BaseWebTabFragment() {
             cacheMode = WebSettings.LOAD_NO_CACHE
             javaScriptCanOpenWindowsAutomatically = true
             mediaPlaybackRequiresUserGesture = false
-            if (mainActivity.settingsViewModel.isDesktopMode.get()) {
-                userAgentString = BrowserFragment.DESKTOP_USER_AGENT
-            }
+            userAgentString = UserAgentHelper.resolveWebViewUserAgent(
+                mainActivity.sharedPrefHelper,
+                mainActivity.settingsViewModel.isDesktopMode.get()
+            )
         }
         currentWebView.setOnCreateContextMenuListener { menu, v, _ ->
             val webView = v as WebView
@@ -495,7 +515,7 @@ class WebTabFragment : BaseWebTabFragment() {
                 val url = hitTestResult.extra
                 if (url != null) {
                     menu.setHeaderTitle(url)
-                    menu.add(0, 1, 0, "Open in new tab").setOnMenuItemClickListener {
+                    menu.add(0, 1, 0, getString(R.string.open_in_new_tab)).setOnMenuItemClickListener {
                         tabViewModel.openPageEvent.value = WebTab(url, url)
                         true
                     }
@@ -750,11 +770,10 @@ class WebTabFragment : BaseWebTabFragment() {
 
     private fun setUserAgentIsDesktop(isDesktop: Boolean) {
         val settings = webTab.getWebView()?.settings
-        if (isDesktop) {
-            settings?.userAgentString = BrowserFragment.DESKTOP_USER_AGENT
-        } else {
-            settings?.userAgentString = null
-        }
+        settings?.userAgentString = UserAgentHelper.resolveWebViewUserAgent(
+            mainActivity.sharedPrefHelper,
+            isDesktop
+        )
     }
 
     private fun addChangeRouteCallBack() {
@@ -851,15 +870,66 @@ class WebTabFragment : BaseWebTabFragment() {
         override fun onFormatUrlShare(videoInfo: VideoInfo, format: String): Boolean {
             val foundFormat = videoInfo.formats.allFormats().find { thisFormat ->
                 thisFormat.format?.contains(format) == true
-            }
+            } ?: videoInfo.formats.allFormats().lastOrNull()
             if (foundFormat == null) {
                 return false
             }
 
             ShareCompat.IntentBuilder(mainActivity).setType("text/plain")
-                .setChooserTitle("Share Link")
+                .setChooserTitle(getString(R.string.share_link))
                 .setText(foundFormat.url).startChooser()
             return true
+        }
+
+        override fun onCopyFormatUrl(videoInfo: VideoInfo, format: String): Boolean {
+            val foundFormat = videoInfo.formats.allFormats().find { thisFormat ->
+                thisFormat.format?.contains(format) == true
+            } ?: videoInfo.formats.allFormats().lastOrNull()
+            val urlToCopy = foundFormat?.url?.takeIf { it.isNotBlank() }
+                ?: videoInfo.firstUrlToString.takeIf { it.isNotBlank() }
+            val ctx = context ?: return false
+            if (urlToCopy.isNullOrBlank()) {
+                Toast.makeText(ctx, R.string.direct_url_copy_failed, Toast.LENGTH_SHORT).show()
+                return false
+            }
+            return try {
+                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                cm?.setPrimaryClip(ClipData.newPlainText("video_url", urlToCopy))
+                Toast.makeText(ctx, R.string.direct_url_copied, Toast.LENGTH_SHORT).show()
+                true
+            } catch (_: Throwable) {
+                Toast.makeText(ctx, R.string.direct_url_copy_failed, Toast.LENGTH_SHORT).show()
+                false
+            }
+        }
+
+        override fun onBatchDownloadVideos(items: List<Triple<VideoInfo, String, String>>) {
+            if (items.isEmpty()) return
+            val ctx = context ?: return
+            var enqueued = 0
+            for ((videoInfo, format, videoTitle) in items) {
+                val filteredFormats = videoInfo.formats.allFormats().filter {
+                    format.isNotEmpty() && (it.format?.contains(format) ?: false)
+                }.ifEmpty {
+                    listOfNotNull(videoInfo.formats.allFormats().lastOrNull())
+                }
+                if (filteredFormats.isEmpty()) continue
+                val info = videoInfo.copy(
+                    id = UUID.randomUUID().toString(),
+                    title = FileNameCleaner.cleanFileName(videoTitle),
+                    formats = VideFormatEntityList(filteredFormats)
+                )
+                mainActivity.mainViewModel.setCurrentOriginal(info.originalUrl)
+                mainActivity.progressViewModel.downloadVideo(ctx, info)
+                enqueued++
+            }
+            if (enqueued > 0) {
+                Toast.makeText(
+                    ctx,
+                    ctx.getString(R.string.batch_download_enqueued, enqueued),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
     }
 

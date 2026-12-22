@@ -7,13 +7,18 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Toast
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.app.ShareCompat
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentContainerView
 import androidx.fragment.app.FragmentTransaction
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textview.MaterialTextView
 import com.myAllVideoBrowser.BuildConfig
 import com.myAllVideoBrowser.R
 import com.myAllVideoBrowser.ui.main.base.BaseFragment
@@ -25,6 +30,7 @@ import com.myAllVideoBrowser.ui.main.home.browser.detectedVideos.DetectionLogsFr
 import com.myAllVideoBrowser.ui.main.proxies.ProxiesFragment
 import com.myAllVideoBrowser.ui.main.settings.SettingsFragment
 import com.myAllVideoBrowser.ui.main.settings.adblock.AdBlockSettingsFragment
+import com.myAllVideoBrowser.updates.HaokeUpdateController
 import com.myAllVideoBrowser.util.AppLogger
 import com.myAllVideoBrowser.util.SharedPrefHelper
 import com.myAllVideoBrowser.util.get
@@ -213,37 +219,106 @@ abstract class BaseWebTabFragment : BaseFragment() {
         return popupMenu
     }
 
+    private fun openExternalUrl(url: String) {
+        val ctx = context ?: return
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
+            }
+            ctx.startActivity(intent)
+        } catch (_: Throwable) {
+            Toast.makeText(ctx, R.string.open_link_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     private fun showAboutDialog() {
+        val ctx = context ?: return
         val currentVersion = BuildConfig.VERSION_NAME
         val developerUrl = "https://github.com/alexch33"
+        val haokeUrl = "https://haoke.org"
         val latestReleaseUrl = "https://github.com/alexch33/super-video-downloader/releases/latest"
         val btcAddress = "bc1q97xgwurjf2p5at9kzm96fkxymf3rh6gfmfq8fj"
-        val currentVersionString = requireContext().getString(R.string.currentVersion)
-        val latestVersionString = requireContext().getString(R.string.latestVersion)
-        val checkingUpdatesString = requireContext().getString(R.string.checkingForUpdates)
-        val checkingFailedString = requireContext().getString(R.string.checkingForUpdatesFailed)
-        val developerString = requireContext().getString(R.string.developer)
-        val copyBtcString = requireContext().getString(R.string.copyBTC)
-        val btcAddressString = requireContext().getString(R.string.btcAddress)
-        val btcCopiedString = requireContext().getString(R.string.btcCopied)
-        val projectSupportString = requireContext().getString(R.string.supportString)
+        val currentVersionString = ctx.getString(R.string.currentVersion)
+        val latestVersionString = ctx.getString(R.string.latestVersion)
+        val checkingUpdatesString = ctx.getString(R.string.checkingForUpdates)
+        val checkingFailedString = ctx.getString(R.string.checkingForUpdatesFailed)
+        val developerString = ctx.getString(R.string.developer)
+        val copyBtcString = ctx.getString(R.string.copyBTC)
+        val btcAddressString = ctx.getString(R.string.btcAddress)
+        val btcCopiedString = ctx.getString(R.string.btcCopied)
+        val projectSupportString = ctx.getString(R.string.supportString)
+        val editionNotice = ctx.getString(R.string.about_edition_notice)
 
+        val density = ctx.resources.displayMetrics.density
+        val padH = (24 * density).toInt()
+        val padTop = (12 * density).toInt()
+        val padBottom = (8 * density).toInt()
 
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.about)
-            .setMessage("$currentVersionString: $currentVersion\n$checkingUpdatesString")
+        val messageView = MaterialTextView(ctx).apply {
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+            setTextIsSelectable(true)
+            text = "$editionNotice\n\n$currentVersionString: $currentVersion\n$checkingUpdatesString"
+        }
+
+        val checkUpdateButton = MaterialButton(
+            ctx,
+            null,
+            com.google.android.material.R.attr.materialButtonTonalStyle
+        ).apply {
+            text = ctx.getString(R.string.haoke_update_check_title)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (14 * density).toInt()
+            }
+            setOnClickListener {
+                HaokeUpdateController.checkManually(mainActivity)
+            }
+        }
+
+        val haokeButton = MaterialButton(
+            ctx,
+            null,
+            com.google.android.material.R.attr.materialButtonOutlinedStyle
+        ).apply {
+            text = ctx.getString(R.string.haoke_tools_site)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = (8 * density).toInt()
+            }
+            setOnClickListener {
+                openExternalUrl(haokeUrl)
+            }
+        }
+
+        val contentContainer = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(padH, padTop, padH, padBottom)
+            addView(messageView)
+            addView(checkUpdateButton)
+            addView(haokeButton)
+        }
+        val scrollView = ScrollView(ctx).apply {
+            addView(contentContainer)
+        }
+
+        val dialog = MaterialAlertDialogBuilder(ctx)
+            .setTitle("${ctx.getString(R.string.about)} - ${ctx.getString(R.string.app_name)}")
+            .setView(scrollView)
             .setPositiveButton(R.string.ok, null)
             .setNeutralButton(developerString) { _, _ ->
-                val intent = Intent(Intent.ACTION_VIEW, developerUrl.toUri())
-                startActivity(intent)
+                openExternalUrl(developerUrl)
             }
             .setNegativeButton(copyBtcString) { _, _ ->
                 val clipboard =
-                    requireContext().getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 val clip = ClipData.newPlainText(btcAddressString, btcAddress)
                 clipboard.setPrimaryClip(clip)
                 Toast.makeText(
-                    requireContext(),
+                    ctx,
                     btcCopiedString,
                     Toast.LENGTH_SHORT
                 ).show()
@@ -262,145 +337,76 @@ abstract class BaseWebTabFragment : BaseFragment() {
                     val latestVersion = redirectedUrl.substringAfterLast("/")
 
                     withContext(Dispatchers.Main) {
-                        dialog.setMessage("$currentVersionString: $currentVersion\n$latestVersionString: $latestVersion\n\n$developerString: $developerUrl\n\n$projectSupportString: $btcAddress")
+                        if (isAdded && dialog.isShowing) {
+                            messageView.text =
+                                "$editionNotice\n\n$currentVersionString: $currentVersion\n$latestVersionString: $latestVersion\n\n$developerString: $developerUrl\n\n$projectSupportString: $btcAddress"
+                        }
                     }
                 }
             } catch (_: Exception) {
                 withContext(Dispatchers.Main) {
-                    dialog.setMessage("$currentVersionString: $currentVersion\n$checkingFailedString.\n\n$developerString: $developerUrl\n\n$projectSupportString: $btcAddress")
+                    if (isAdded && dialog.isShowing) {
+                        messageView.text =
+                            "$editionNotice\n\n$currentVersionString: $currentVersion\n$checkingFailedString\n\n$developerString: $developerUrl\n\n$projectSupportString: $btcAddress"
+                    }
                 }
             }
         }
     }
 
-    private fun navigateToHistory() {
+    private fun navigateToFragmentSafely(fragment: Fragment, backStackName: String) {
         try {
-            val currentFragment = this
+            val hostActivity = activity ?: return
+            val fm = hostActivity.supportFragmentManager
+            if (fm.isStateSaved) {
+                return
+            }
             val activityFragmentContainer =
-                currentFragment.activity?.findViewById<FragmentContainerView>(R.id.fragment_container_view)
+                hostActivity.findViewById<FragmentContainerView>(R.id.fragment_container_view)
             activityFragmentContainer?.let {
-                val transaction =
-                    currentFragment.requireActivity().supportFragmentManager.beginTransaction()
-                transaction.add(it.id, HistoryFragment.newInstance())
-                transaction.addToBackStack("history")
+                val transaction = fm.beginTransaction()
+                transaction.add(it.id, fragment)
+                transaction.addToBackStack(backStackName)
                 transaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
                 transaction.commit()
             }
-        } catch (e: ClassCastException) {
-            AppLogger.d("Can't get the fragment manager with this")
+        } catch (e: Throwable) {
+            AppLogger.d("Can't navigate to $backStackName: ${e.message}")
         }
     }
 
+    private fun navigateToHistory() {
+        navigateToFragmentSafely(HistoryFragment.newInstance(), "history")
+    }
+
     fun shareLink(url: String?) {
-        ShareCompat.IntentBuilder(mainActivity).setType("text/plain").setChooserTitle("Share Link")
+        val ctx = context ?: mainActivity
+        ShareCompat.IntentBuilder(mainActivity).setType("text/plain")
+            .setChooserTitle(ctx.getString(R.string.share_link))
             .setText(url).startChooser()
     }
 
     private fun navigateToSettings() {
-        try {
-            val currentFragment = this
-            val activityFragmentContainer =
-                currentFragment.activity?.findViewById<FragmentContainerView>(R.id.fragment_container_view)
-            activityFragmentContainer?.let {
-                val transaction =
-                    currentFragment.requireActivity().supportFragmentManager.beginTransaction()
-                transaction.add(it.id, SettingsFragment.newInstance())
-                transaction.addToBackStack("settings")
-                transaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                transaction.commit()
-            }
-        } catch (e: ClassCastException) {
-            AppLogger.d("Can't get the fragment manager with this")
-        }
+        navigateToFragmentSafely(SettingsFragment.newInstance(), "settings")
     }
 
     protected open fun navigateToDetectionLogs() {
-        try {
-            val currentFragment = this
-            val activityFragmentContainer =
-                currentFragment.activity?.findViewById<FragmentContainerView>(R.id.fragment_container_view)
-            activityFragmentContainer?.let {
-                val transaction =
-                    currentFragment.requireActivity().supportFragmentManager.beginTransaction()
-                transaction.add(it.id, DetectionLogsFragment.newInstance())
-                transaction.addToBackStack("detection_logs")
-                transaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                transaction.commit()
-            }
-        } catch (_: ClassCastException) {
-            AppLogger.d("Can't get the fragment manager with this")
-        }
+        navigateToFragmentSafely(DetectionLogsFragment.newInstance(), "detection_logs")
     }
 
     protected fun navigateToAdBlockSettings() {
-        try {
-            val currentFragment = this
-            val activityFragmentContainer =
-                currentFragment.activity?.findViewById<FragmentContainerView>(R.id.fragment_container_view)
-            activityFragmentContainer?.let {
-                val transaction =
-                    currentFragment.requireActivity().supportFragmentManager.beginTransaction()
-                transaction.add(it.id, AdBlockSettingsFragment.newInstance())
-                transaction.addToBackStack("adblock_settings")
-                transaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                transaction.commit()
-            }
-        } catch (e: ClassCastException) {
-            AppLogger.d("Can't get the fragment manager with this")
-        }
+        navigateToFragmentSafely(AdBlockSettingsFragment.newInstance(), "adblock_settings")
     }
 
     private fun navigateToProxies() {
-        try {
-            val currentFragment = this
-            val activityFragmentContainer =
-                currentFragment.activity?.findViewById<FragmentContainerView>(R.id.fragment_container_view)
-            activityFragmentContainer?.let {
-                val transaction =
-                    currentFragment.requireActivity().supportFragmentManager.beginTransaction()
-                transaction.add(it.id, ProxiesFragment.newInstance())
-                transaction.addToBackStack("proxies")
-                transaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                transaction.commit()
-            }
-        } catch (e: ClassCastException) {
-            AppLogger.d("Can't get the fragment manager with this")
-        }
+        navigateToFragmentSafely(ProxiesFragment.newInstance(), "proxies")
     }
 
     fun navigateToHelp() {
-        try {
-            val currentFragment = this
-            val activityFragmentContainer =
-                currentFragment.activity?.findViewById<FragmentContainerView>(R.id.fragment_container_view)
-            activityFragmentContainer?.let {
-                val transaction =
-                    currentFragment.requireActivity().supportFragmentManager.beginTransaction()
-                transaction.add(it.id, HelpFragment.newInstance())
-                transaction.addToBackStack("help")
-                transaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                transaction.commit()
-            }
-        } catch (e: ClassCastException) {
-            AppLogger.d("Can't get the fragment manager with this")
-        }
+        navigateToFragmentSafely(HelpFragment.newInstance(), "help")
     }
 
     private fun navigateToBookMarks() {
-        try {
-            val currentFragment = this
-            val activityFragmentContainer =
-                currentFragment.activity?.findViewById<FragmentContainerView>(R.id.fragment_container_view)
-            activityFragmentContainer?.let {
-                val transaction =
-                    currentFragment.requireActivity().supportFragmentManager.beginTransaction()
-                transaction.add(it.id, BookmarksFragment.newInstance())
-                transaction.addToBackStack("bookmarks")
-                transaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN)
-                transaction.commit()
-            }
-        } catch (e: ClassCastException) {
-            AppLogger.d("Can't get the fragment manager with this")
-        }
+        navigateToFragmentSafely(BookmarksFragment.newInstance(), "bookmarks")
     }
 }

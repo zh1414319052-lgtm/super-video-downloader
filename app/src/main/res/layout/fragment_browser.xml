@@ -23,9 +23,10 @@
 
         <com.google.android.material.navigation.NavigationView
             android:id="@+id/navigation_view"
-            android:layout_width="320dp"
+            android:layout_width="304dp"
             android:layout_height="match_parent"
-            android:layout_gravity="start">
+            android:layout_gravity="start"
+            android:background="@color/style_e_surface_modal">
 
             <LinearLayout
                 android:id="@+id/drawer_layout_content"
@@ -49,7 +50,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:clipToPadding="false"
-                    android:paddingBottom="16dp"
+                    android:paddingBottom="108dp"
                     android:contentDescription="@string/tabs"
                     app:items="@{viewModel.tabs}"
                     app:selectedTab="@{viewModel.currentTab}" />

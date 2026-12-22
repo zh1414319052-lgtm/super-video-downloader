@@ -97,14 +97,14 @@ class AdBlockSettingsFragment : BaseFragment() {
         val etUrl = dialogView.findViewById<EditText>(R.id.et_url)
 
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Add AdBlock List")
+            .setTitle(R.string.add_adblock_list)
             .setView(dialogView)
-            .setPositiveButton("Add") { _, _ ->
+            .setPositiveButton(R.string.add) { _, _ ->
                 val name = etName.text.toString()
                 val url = etUrl.text.toString()
                 viewModel.addCustomList(name, url)
             }
-            .setNegativeButton("Cancel", null)
+            .setNegativeButton(R.string.all_text_cancel, null)
             .show()
     }
 }

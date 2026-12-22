@@ -1,8 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#D93DE616</color>
-    <color name="colorPrimaryDark">#D920750C</color>
-    <color name="colorAccent">#D93DE616</color>
-    <color name="colorAccentDark">#D920750C</color>
-    <color name="colorOnPrimary">#FFFFFF</color>
+    <!-- Style E: Midnight Frost Violet Glass (Night) -->
+    <color name="style_e_canvas_top">#FF0F1224</color>
+    <color name="style_e_canvas_mid">#FF16142E</color>
+    <color name="style_e_canvas_bottom">#FF0C0F1D</color>
+    <color name="style_e_orb_violet">#2E7C3AED</color>
+    <color name="style_e_orb_blue">#284F46E5</color>
+
+    <color name="style_e_primary">#FF8388FF</color>
+    <color name="style_e_primary_start">#FF6B73FA</color>
+    <color name="style_e_primary_end">#FF935BF8</color>
+    <color name="style_e_primary_deep">#FFAAB0FF</color>
+    <color name="style_e_primary_container">#FF282556</color>
+    <color name="style_e_on_primary">#FFFFFFFF</color>
+    <color name="style_e_on_primary_container">#FFE6E7FF</color>
+
+    <color name="style_e_secondary">#FFA2A9CE</color>
+    <color name="style_e_secondary_container">#FF232645</color>
+    <color name="style_e_on_secondary">#FF111426</color>
+    <color name="style_e_on_secondary_container">#FFDDE0FF</color>
+
+    <color name="style_e_surface">#FF111426</color>
+    <color name="style_e_surface_container_lowest">#FF0D1020</color>
+    <color name="style_e_surface_container_low">#EB1A1E36</color>
+    <color name="style_e_surface_container">#FF1B2038</color>
+    <color name="style_e_surface_container_high">#F7212642</color>
+    <color name="style_e_surface_container_highest">#FF292E4F</color>
+    <color name="style_e_surface_variant">#FF212642</color>
+
+    <color name="style_e_glass_card_top">#EB1D213B</color>
+    <color name="style_e_glass_card_bottom">#DF171A30</color>
+    <color name="style_e_glass_lilac_top">#F0221F44</color>
+    <color name="style_e_glass_nav_top">#F21D213C</color>
+    <color name="style_e_glass_nav_bottom">#EB171B32</color>
+    <color name="style_e_glass_btn_secondary">#F024294A</color>
+    <color name="style_e_glass_stroke_bright">#30FFFFFF</color>
+    <color name="style_e_surface_modal">#FA1F2440</color>
+    <color name="style_e_input_bg">#FF14172C</color>
+
+    <color name="style_e_text_primary">#FFF2F4FF</color>
+    <color name="style_e_text_secondary">#FFA2A9CE</color>
+    <color name="style_e_text_hint">#FF727A9E</color>
+    <color name="style_e_outline">#FF414773</color>
+    <color name="style_e_outline_variant">#FF2C3257</color>
+    <color name="style_e_divider">#FF262B4A</color>
+    <color name="style_e_ripple">#338388FF</color>
+    <color name="style_e_ripple_on_accent">#33FFFFFF</color>
+
+    <color name="style_e_error">#FFF87171</color>
+    <color name="style_e_on_error">#FF3F0D0D</color>
+    <color name="style_e_error_container">#FF4C1D24</color>
+    <color name="style_e_on_error_container">#FFFECACA</color>
+
+    <color name="style_e_switch_track_off">#FF2F355C</color>
+    <color name="style_e_switch_thumb_off">#FFD0D5F2</color>
+
+    <!-- Legacy aliases aligned to Style E Night palette -->
+    <color name="colorPrimary">#FF8388FF</color>
+    <color name="colorPrimaryDark">#FF6B73FA</color>
+    <color name="colorAccent">#FF935BF8</color>
+    <color name="colorAccentDark">#FF6B73FA</color>
+    <color name="colorOnPrimary">#FFFFFFFF</color>
 </resources>

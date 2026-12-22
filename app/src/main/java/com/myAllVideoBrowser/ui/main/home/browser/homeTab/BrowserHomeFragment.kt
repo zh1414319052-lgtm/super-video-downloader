@@ -1,17 +1,24 @@
 package com.myAllVideoBrowser.ui.main.home.browser.homeTab
 
+import android.content.ClipboardManager
+import android.content.Context
 import android.os.Bundle
 import android.text.Editable
+import android.text.InputType
 import android.text.TextWatcher
-import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.MotionEvent
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import com.myAllVideoBrowser.R
 import com.myAllVideoBrowser.data.local.model.Suggestion
 import com.myAllVideoBrowser.data.local.room.entity.PageInfo
 import com.myAllVideoBrowser.databinding.FragmentBrowserHomeBinding
@@ -24,6 +31,8 @@ import com.myAllVideoBrowser.ui.main.home.browser.BrowserListener
 import com.myAllVideoBrowser.ui.main.home.browser.TabManagerProvider
 import com.myAllVideoBrowser.ui.main.home.browser.webTab.WebTabFactory
 import com.myAllVideoBrowser.util.AppUtil
+import com.myAllVideoBrowser.util.ClipboardUrlHelper
+import com.myAllVideoBrowser.util.StyleEMotion
 import com.myAllVideoBrowser.util.get
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -70,6 +79,8 @@ class BrowserHomeFragment : BaseWebTabFragment() {
 
     private lateinit var suggestionAdapter: SuggestionAdapter
 
+    private var currentBannerUrl: String? = null
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -111,6 +122,28 @@ class BrowserHomeFragment : BaseWebTabFragment() {
                     openNewTab(inputText)
                 }
             }
+            StyleEMotion.attachFrostPressFeedback(this.pasteDownloadButton)
+            StyleEMotion.attachFrostPressFeedback(this.goButton)
+            StyleEMotion.attachFrostPressFeedback(this.btnClipboardOpen)
+            StyleEMotion.attachFrostPressFeedback(this.browserHomeMenuButton)
+
+            this.pasteDownloadButton.setOnClickListener {
+                handlePasteAndDownloadClick()
+            }
+            this.btnClipboardOpen.setOnClickListener {
+                val url = currentBannerUrl
+                if (!url.isNullOrBlank()) {
+                    ClipboardUrlHelper.markDismissed(url)
+                    StyleEMotion.hideBannerAnimated(this.clipboardBannerCard)
+                    currentBannerUrl = null
+                    openLinkForDetection(url)
+                }
+            }
+            this.btnDismissClipboard.setOnClickListener {
+                ClipboardUrlHelper.markDismissed(currentBannerUrl)
+                StyleEMotion.hideBannerAnimated(this.clipboardBannerCard)
+                currentBannerUrl = null
+            }
         }
 
         return binding.root
@@ -144,6 +177,98 @@ class BrowserHomeFragment : BaseWebTabFragment() {
     override fun onResume() {
         super.onResume()
         mainViewModel.loadBookmarks()
+        binding.root.post {
+            if (isAdded) {
+                refreshClipboardBanner()
+            }
+        }
+    }
+
+    private fun readClipboardUrl(): String? {
+        return try {
+            val ctx = context ?: return null
+            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return null
+            if (!cm.hasPrimaryClip()) return null
+            val clip = cm.primaryClip ?: return null
+            if (clip.itemCount <= 0) return null
+            val raw = clip.getItemAt(0)?.coerceToText(ctx)
+            ClipboardUrlHelper.extractFirstHttpUrl(raw)
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    private fun refreshClipboardBanner() {
+        if (!mainActivity.sharedPrefHelper.getIsClipboardBannerEnabled()) {
+            StyleEMotion.hideBannerAnimated(binding.clipboardBannerCard)
+            currentBannerUrl = null
+            return
+        }
+        val url = readClipboardUrl()
+        if (url != null && ClipboardUrlHelper.shouldOfferBannerFor(url)) {
+            currentBannerUrl = url
+            binding.tvClipboardUrl.text = url
+            StyleEMotion.showBannerAnimated(binding.clipboardBannerCard)
+        } else {
+            StyleEMotion.hideBannerAnimated(binding.clipboardBannerCard)
+            currentBannerUrl = null
+        }
+    }
+
+    private fun handlePasteAndDownloadClick() {
+        val clipUrl = readClipboardUrl()
+        if (clipUrl != null) {
+            ClipboardUrlHelper.markDismissed(clipUrl)
+            StyleEMotion.hideBannerAnimated(binding.clipboardBannerCard)
+            currentBannerUrl = null
+            openLinkForDetection(clipUrl)
+        } else {
+            showManualPasteUrlDialog()
+        }
+    }
+
+    private fun showManualPasteUrlDialog() {
+        val ctx = context ?: return
+        val density = ctx.resources.displayMetrics.density
+        val pad = (16 * density).toInt()
+        val container = LinearLayout(ctx).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, (8 * density).toInt(), pad, 0)
+        }
+        val til = TextInputLayout(ctx).apply {
+            hint = ctx.getString(R.string.paste_dialog_hint)
+            boxBackgroundMode = TextInputLayout.BOX_BACKGROUND_OUTLINE
+        }
+        val et = TextInputEditText(til.context).apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            maxLines = 3
+        }
+        til.addView(et)
+        container.addView(til)
+
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.paste_dialog_title)
+            .setView(container)
+            .setPositiveButton(R.string.clipboard_parse_download) { dialog, _ ->
+                val raw = et.text?.toString()?.trim() ?: ""
+                val extracted = ClipboardUrlHelper.extractFirstHttpUrl(raw)
+                    ?: if (raw.contains('.') && !raw.contains(' ')) "https://$raw" else null
+                if (extracted != null) {
+                    openLinkForDetection(extracted)
+                    dialog.dismiss()
+                } else {
+                    Toast.makeText(ctx, R.string.paste_no_valid_url, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(R.string.all_text_cancel, null)
+            .show()
+    }
+
+    private fun openLinkForDetection(url: String) {
+        context?.let { ctx ->
+            Toast.makeText(ctx, R.string.paste_opening_link, Toast.LENGTH_SHORT).show()
+        }
+        openNewTab(url)
     }
 
     private val suggestionListener = object : SuggestionListener {

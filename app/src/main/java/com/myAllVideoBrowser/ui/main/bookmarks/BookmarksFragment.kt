@@ -92,17 +92,28 @@ class BookmarksFragment : BaseFragment() {
         }
 
         override fun onBookmarkDelete(bookmarks: MutableList<PageInfo>, position: Int) {
-            bookmarks.removeAt(position)
-            bookmarksCached = bookmarks
-            hasChanged = true
+            if (position in bookmarks.indices) {
+                bookmarks.removeAt(position)
+                bookmarksCached = bookmarks.toMutableList()
+                hasChanged = true
+            }
         }
     }
 
-    override fun onDestroy() {
+    private fun persistBookmarksIfChanged() {
         if (hasChanged) {
-            mainActivity.mainViewModel.updateBookmarks(bookmarksCached)
+            hasChanged = false
+            mainActivity.mainViewModel.updateBookmarks(bookmarksCached.toList())
         }
+    }
 
+    override fun onStop() {
+        persistBookmarksIfChanged()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        persistBookmarksIfChanged()
         super.onDestroy()
     }
 }

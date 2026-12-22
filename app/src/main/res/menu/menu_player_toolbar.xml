@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/action_playback_speed"
+        android:title="@string/player_speed_default"
+        app:showAsAction="always|withText" />
+
+    <item
+        android:id="@+id/action_background_audio"
+        android:icon="@drawable/ic_music_note_24px"
+        android:title="@string/player_background_audio"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_pip"
+        android:icon="@drawable/ic_pip_24px"
+        android:title="@string/player_pip_mode"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_screen_lock"
+        android:icon="@drawable/ic_lock_open_24px"
+        android:title="@string/player_screen_lock"
+        app:showAsAction="always" />
+
+</menu>

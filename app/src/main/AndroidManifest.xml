@@ -52,9 +52,11 @@
         </activity>
         <activity
             android:name="com.myAllVideoBrowser.ui.main.player.VideoPlayerActivity"
-            android:configChanges="keyboard|keyboardHidden|orientation|screenSize"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout"
             android:hardwareAccelerated="true"
-            android:theme="@style/AppTheme" />
+            android:launchMode="singleTop"
+            android:supportsPictureInPicture="true"
+            android:theme="@style/AppTheme.Player" />
 
         <service
             android:name="androidx.work.impl.foreground.SystemForegroundService"

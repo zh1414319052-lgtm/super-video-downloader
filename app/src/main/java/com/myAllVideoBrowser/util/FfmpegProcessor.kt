@@ -140,4 +140,52 @@ class FfmpegProcessor private constructor() {
             null
         }
     }
+
+    /**
+     * Non-destructively extracts an MP3 audio track from an existing local video file.
+     * The original input file is NEVER modified or deleted.
+     */
+    fun extractAudioToMp3(
+        inputFile: File,
+        outputFile: File,
+        onProgress: (Int) -> Unit = {}
+    ): Boolean {
+        if (!inputFile.exists() || inputFile.length() <= 0L) {
+            AppLogger.e("$TAG: extractAudioToMp3 input missing: ${inputFile.absolutePath}")
+            return false
+        }
+        outputFile.parentFile?.let { parent ->
+            if (!parent.exists()) {
+                parent.mkdirs()
+            }
+        }
+        val arguments = arrayOf(
+            "-y",
+            "-i", inputFile.absolutePath,
+            "-vn",
+            "-c:a", "libmp3lame",
+            "-q:a", "2",
+            outputFile.absolutePath
+        )
+        onProgress(0)
+        return try {
+            val session = FFmpegKit.executeWithArguments(arguments)
+            if (ReturnCode.isSuccess(session.returnCode) && outputFile.exists() && outputFile.length() > 0L) {
+                onProgress(100)
+                true
+            } else {
+                AppLogger.e("$TAG: extractAudioToMp3 failed: ${session.returnCode}")
+                if (outputFile.exists()) {
+                    outputFile.delete()
+                }
+                false
+            }
+        } catch (e: Throwable) {
+            AppLogger.e("$TAG: extractAudioToMp3 exception: ${e.message}")
+            if (outputFile.exists()) {
+                outputFile.delete()
+            }
+            false
+        }
+    }
 }

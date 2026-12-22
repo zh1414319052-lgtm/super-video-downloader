@@ -1,0 +1,2847 @@
+{
+  "format": "haoke-ui-design",
+  "version": 1,
+  "id": "superx-video-downloader-style-e-v1",
+  "name": "超级视频下载器 · 液态霜紫流光（风格E）",
+  "revision": 1,
+  "tokens": {
+    "bg_canvas_top": "#EFF3FF",
+    "bg_canvas_mid": "#EBEAFD",
+    "bg_canvas_bottom": "#F3F5FC",
+    "glass_card_top": "#FFFFFFEB",
+    "glass_card_bottom": "#F5F7FFDC",
+    "glass_lilac_top": "#F3EFFFEC",
+    "glass_nav_top": "#FFFFFFF0",
+    "glass_nav_bottom": "#F4F6FFE6",
+    "glass_btn_secondary": "#FFFFFFF2",
+    "glass_stroke_bright": "#FFFFFFFF",
+    "modal_surface": "#FFFFFFF7",
+    "input_surface": "#F1F3FC",
+    "outline_soft": "#DCE1F6",
+    "outline_focus": "#6355EC",
+    "divider_soft": "#E5E9F8",
+    "accent_start": "#5B64F1",
+    "accent_solid": "#6355EC",
+    "accent_end": "#7C3AED",
+    "accent_deep": "#4F46C9",
+    "accent_tint": "#ECEBFF",
+    "text_primary": "#181B33",
+    "text_secondary": "#5B6182",
+    "text_hint": "#848AA8",
+    "text_on_accent": "#FFFFFF"
+  },
+  "components": {},
+  "boards": [
+    {
+      "id": "home",
+      "name": "首页（浏览器）",
+      "width": 360.0,
+      "height": 640.0,
+      "background": "$bg_canvas_top",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "h_bg_base",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 640,
+          "radius": 0,
+          "code": "bg_style_e_canvas",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 145,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$bg_canvas_top"
+              },
+              {
+                "offset": 0.45,
+                "color": "$bg_canvas_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$bg_canvas_bottom"
+              }
+            ]
+          }
+        },
+        {
+          "id": "h_orb_tr",
+          "type": "ellipse",
+          "x": 150,
+          "y": 12,
+          "width": 200,
+          "height": 200,
+          "code": "ambient_glow_tr",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#C4B5FD44"
+              },
+              {
+                "offset": 1.0,
+                "color": "#C4B5FD00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "h_orb_bl",
+          "type": "ellipse",
+          "x": 8,
+          "y": 420,
+          "width": 210,
+          "height": 210,
+          "code": "ambient_glow_bl",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#BFDBFE42"
+              },
+              {
+                "offset": 1.0,
+                "color": "#BFDBFE00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "h_orb_mid",
+          "type": "ellipse",
+          "x": 180,
+          "y": 307,
+          "width": 170,
+          "height": 170,
+          "code": "ambient_glow_mid",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#DDD6FE3B"
+              },
+              {
+                "offset": 1.0,
+                "color": "#DDD6FE00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "h_app_icon_bg",
+          "type": "rect",
+          "x": 18,
+          "y": 42,
+          "width": 36,
+          "height": 36,
+          "radius": 11,
+          "code": "ic_launcher",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 135,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#6E76F4"
+              },
+              {
+                "offset": 0.55,
+                "color": "#6355EC"
+              },
+              {
+                "offset": 1.0,
+                "color": "#7C3AED"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 10,
+            "spread": 0,
+            "color": "#6355EC38"
+          }
+        },
+        {
+          "id": "h_app_icon_play",
+          "type": "path",
+          "x": 28,
+          "y": 51,
+          "width": 18,
+          "height": 18,
+          "d": "M 4 2 L 16 9 L 4 16 Z",
+          "fill": "#FFFFFFEE",
+          "code": "ic_launcher_glyph",
+          "stroke": "#FFFFFF",
+          "strokeWidth": 1.2
+        },
+        {
+          "id": "h_app_title",
+          "type": "text",
+          "x": 64,
+          "y": 44,
+          "width": 210,
+          "height": 32,
+          "text": "超级视频下载器",
+          "fontSize": 20,
+          "fontWeight": 700,
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "tv_home_app_title"
+        },
+        {
+          "id": "h_menu_btn_bg",
+          "type": "ellipse",
+          "x": 306,
+          "y": 42,
+          "width": 36,
+          "height": 36,
+          "code": "browser_home_menu_button",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.2,
+          "backdropBlur": 14,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 10,
+            "spread": 0,
+            "color": "#5B5CE61E"
+          }
+        },
+        {
+          "id": "h_dot1",
+          "type": "ellipse",
+          "x": 322.5,
+          "y": 52,
+          "width": 3,
+          "height": 3,
+          "code": "ic_more_1",
+          "fill": "$text_secondary"
+        },
+        {
+          "id": "h_dot2",
+          "type": "ellipse",
+          "x": 322.5,
+          "y": 58.5,
+          "width": 3,
+          "height": 3,
+          "code": "ic_more_2",
+          "fill": "$text_secondary"
+        },
+        {
+          "id": "h_dot3",
+          "type": "ellipse",
+          "x": 322.5,
+          "y": 65,
+          "width": 3,
+          "height": 3,
+          "code": "ic_more_3",
+          "fill": "$text_secondary"
+        },
+        {
+          "id": "h_search_island",
+          "type": "rect",
+          "x": 18,
+          "y": 96,
+          "width": 324,
+          "height": 134,
+          "radius": 22,
+          "code": "bg_frost_island",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_card_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.2,
+          "backdropBlur": 18,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 22,
+            "spread": 0,
+            "color": "#5B5CE61F"
+          }
+        },
+        {
+          "id": "h_search_input_bg",
+          "type": "rect",
+          "x": 32,
+          "y": 112,
+          "width": 296,
+          "height": 44,
+          "radius": 14,
+          "code": "home_et_search",
+          "fill": "$input_surface",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "h_search_ic_circle",
+          "type": "ellipse",
+          "x": 46,
+          "y": 126,
+          "width": 12,
+          "height": 12,
+          "code": "ic_search_ring",
+          "fill": "transparent",
+          "stroke": "$accent_solid",
+          "strokeWidth": 1.8
+        },
+        {
+          "id": "h_search_ic_handle",
+          "type": "path",
+          "x": 56,
+          "y": 136,
+          "width": 6,
+          "height": 6,
+          "d": "M 0 0 L 5 5",
+          "fill": "transparent",
+          "code": "ic_search_stem",
+          "stroke": "$accent_solid",
+          "strokeWidth": 1.8
+        },
+        {
+          "id": "h_search_hint",
+          "type": "text",
+          "x": 68,
+          "y": 118,
+          "width": 248,
+          "height": 32,
+          "text": "输入视频链接或搜索网址",
+          "fontSize": 14,
+          "fontWeight": 400,
+          "fill": "$text_hint",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "browser_search_hint"
+        },
+        {
+          "id": "h_btn_paste_bg",
+          "type": "rect",
+          "x": 32,
+          "y": 170,
+          "width": 192,
+          "height": 44,
+          "radius": 22,
+          "code": "paste_download_button",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 135,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$accent_start"
+              },
+              {
+                "offset": 1.0,
+                "color": "$accent_end"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 6,
+            "blur": 14,
+            "spread": 0,
+            "color": "#6355EC44"
+          }
+        },
+        {
+          "id": "h_btn_paste_lbl",
+          "type": "text",
+          "x": 44,
+          "y": 176,
+          "width": 168,
+          "height": 32,
+          "text": "粘贴链接直下",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "fill": "$text_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "paste_and_download"
+        },
+        {
+          "id": "h_btn_go_bg",
+          "type": "rect",
+          "x": 234,
+          "y": 170,
+          "width": 94,
+          "height": 44,
+          "radius": 22,
+          "code": "go_button",
+          "fill": "$glass_btn_secondary",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.2,
+          "shadow": {
+            "dx": 0,
+            "dy": 3,
+            "blur": 8,
+            "spread": 0,
+            "color": "#5B5CE614"
+          }
+        },
+        {
+          "id": "h_btn_go_lbl",
+          "type": "text",
+          "x": 234,
+          "y": 176,
+          "width": 94,
+          "height": 32,
+          "text": "开始",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "go"
+        },
+        {
+          "id": "h_clip_card",
+          "type": "rect",
+          "x": 18,
+          "y": 246,
+          "width": 324,
+          "height": 86,
+          "radius": 18,
+          "code": "clipboard_banner_card",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 135,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_lilac_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_card_bottom"
+              }
+            ]
+          },
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.2,
+          "backdropBlur": 16,
+          "shadow": {
+            "dx": 0,
+            "dy": 6,
+            "blur": 16,
+            "spread": 0,
+            "color": "#5B5CE61A"
+          }
+        },
+        {
+          "id": "h_clip_bar",
+          "type": "rect",
+          "x": 18,
+          "y": 250,
+          "width": 4,
+          "height": 78,
+          "radius": 2,
+          "code": "clipboard_accent_strip",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$accent_start"
+              },
+              {
+                "offset": 1.0,
+                "color": "$accent_end"
+              }
+            ]
+          }
+        },
+        {
+          "id": "h_clip_title",
+          "type": "text",
+          "x": 34,
+          "y": 256,
+          "width": 250,
+          "height": 24,
+          "text": "检测到剪贴板链接",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "fill": "$accent_deep",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "tv_clipboard_title"
+        },
+        {
+          "id": "h_clip_close",
+          "type": "path",
+          "x": 316,
+          "y": 261,
+          "width": 12,
+          "height": 12,
+          "d": "M 1 1 L 11 11 M 11 1 L 1 11",
+          "fill": "transparent",
+          "code": "btn_dismiss_clipboard",
+          "stroke": "$text_hint",
+          "strokeWidth": 1.6
+        },
+        {
+          "id": "h_clip_url",
+          "type": "text",
+          "x": 34,
+          "y": 290,
+          "width": 208,
+          "height": 26,
+          "text": "https://v.example.com/hd",
+          "fontSize": 12.0,
+          "fontWeight": 400,
+          "fill": "$text_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "tv_clipboard_url"
+        },
+        {
+          "id": "h_clip_cta_bg",
+          "type": "rect",
+          "x": 248,
+          "y": 286,
+          "width": 82,
+          "height": 32,
+          "radius": 16,
+          "code": "btn_clipboard_open",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 135,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$accent_start"
+              },
+              {
+                "offset": 1.0,
+                "color": "$accent_end"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 10,
+            "spread": 0,
+            "color": "#6355EC38"
+          }
+        },
+        {
+          "id": "h_clip_cta_lbl",
+          "type": "text",
+          "x": 248,
+          "y": 289,
+          "width": 82,
+          "height": 26,
+          "text": "解析下载",
+          "fontSize": 12.5,
+          "fontWeight": 700,
+          "fill": "$text_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "clipboard_parse_download"
+        },
+        {
+          "id": "h_bm_header",
+          "type": "text",
+          "x": 20,
+          "y": 348,
+          "width": 160,
+          "height": 22,
+          "text": "常用书签",
+          "fontSize": 13.5,
+          "fontWeight": 700,
+          "fill": "$text_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "tv_bookmarks_section"
+        },
+        {
+          "id": "h_bm_card_0",
+          "type": "rect",
+          "x": 18,
+          "y": 378,
+          "width": 74,
+          "height": 74,
+          "radius": 18,
+          "code": "item_top_page",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.1,
+          "backdropBlur": 14,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "#5B5CE616"
+          }
+        },
+        {
+          "id": "h_bm_ic_0",
+          "type": "rect",
+          "x": 39,
+          "y": 390,
+          "width": 32,
+          "height": 32,
+          "radius": 10,
+          "code": "bm_icon_0",
+          "fill": "#EC489924",
+          "stroke": "#EC489966",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "h_bm_dot_0",
+          "type": "ellipse",
+          "x": 49,
+          "y": 400,
+          "width": 12,
+          "height": 12,
+          "code": "bm_dot_0",
+          "fill": "#EC4899"
+        },
+        {
+          "id": "h_bm_lbl_0",
+          "type": "text",
+          "x": 22,
+          "y": 426,
+          "width": 66,
+          "height": 20,
+          "text": "哔哩哔哩",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "bm_name_0"
+        },
+        {
+          "id": "h_bm_card_1",
+          "type": "rect",
+          "x": 101,
+          "y": 378,
+          "width": 74,
+          "height": 74,
+          "radius": 18,
+          "code": "item_top_page",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.1,
+          "backdropBlur": 14,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "#5B5CE616"
+          }
+        },
+        {
+          "id": "h_bm_ic_1",
+          "type": "rect",
+          "x": 122,
+          "y": 390,
+          "width": 32,
+          "height": 32,
+          "radius": 10,
+          "code": "bm_icon_1",
+          "fill": "#1E1B4B24",
+          "stroke": "#1E1B4B66",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "h_bm_dot_1",
+          "type": "ellipse",
+          "x": 132,
+          "y": 400,
+          "width": 12,
+          "height": 12,
+          "code": "bm_dot_1",
+          "fill": "#1E1B4B"
+        },
+        {
+          "id": "h_bm_lbl_1",
+          "type": "text",
+          "x": 105,
+          "y": 426,
+          "width": 66,
+          "height": 20,
+          "text": "抖音网页",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "bm_name_1"
+        },
+        {
+          "id": "h_bm_card_2",
+          "type": "rect",
+          "x": 184,
+          "y": 378,
+          "width": 74,
+          "height": 74,
+          "radius": 18,
+          "code": "item_top_page",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.1,
+          "backdropBlur": 14,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "#5B5CE616"
+          }
+        },
+        {
+          "id": "h_bm_ic_2",
+          "type": "rect",
+          "x": 205,
+          "y": 390,
+          "width": 32,
+          "height": 32,
+          "radius": 10,
+          "code": "bm_icon_2",
+          "fill": "#F59E0B24",
+          "stroke": "#F59E0B66",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "h_bm_dot_2",
+          "type": "ellipse",
+          "x": 215,
+          "y": 400,
+          "width": 12,
+          "height": 12,
+          "code": "bm_dot_2",
+          "fill": "#F59E0B"
+        },
+        {
+          "id": "h_bm_lbl_2",
+          "type": "text",
+          "x": 188,
+          "y": 426,
+          "width": 66,
+          "height": 20,
+          "text": "微博视频",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "bm_name_2"
+        },
+        {
+          "id": "h_bm_card_3",
+          "type": "rect",
+          "x": 267,
+          "y": 378,
+          "width": 74,
+          "height": 74,
+          "radius": 18,
+          "code": "item_top_page",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.1,
+          "backdropBlur": 14,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "#5B5CE616"
+          }
+        },
+        {
+          "id": "h_bm_ic_3",
+          "type": "rect",
+          "x": 288,
+          "y": 390,
+          "width": 32,
+          "height": 32,
+          "radius": 10,
+          "code": "bm_icon_3",
+          "fill": "#EF444424",
+          "stroke": "#EF444466",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "h_bm_dot_3",
+          "type": "ellipse",
+          "x": 298,
+          "y": 400,
+          "width": 12,
+          "height": 12,
+          "code": "bm_dot_3",
+          "fill": "#EF4444"
+        },
+        {
+          "id": "h_bm_lbl_3",
+          "type": "text",
+          "x": 271,
+          "y": 426,
+          "width": 66,
+          "height": 20,
+          "text": "西瓜视频",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "bm_name_3"
+        },
+        {
+          "id": "h_bm_card_4",
+          "type": "rect",
+          "x": 18,
+          "y": 462,
+          "width": 74,
+          "height": 74,
+          "radius": 18,
+          "code": "item_top_page",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.1,
+          "backdropBlur": 14,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "#5B5CE616"
+          }
+        },
+        {
+          "id": "h_bm_ic_4",
+          "type": "rect",
+          "x": 39,
+          "y": 474,
+          "width": 32,
+          "height": 32,
+          "radius": 10,
+          "code": "bm_icon_4",
+          "fill": "#3B82F624",
+          "stroke": "#3B82F666",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "h_bm_dot_4",
+          "type": "ellipse",
+          "x": 49,
+          "y": 484,
+          "width": 12,
+          "height": 12,
+          "code": "bm_dot_4",
+          "fill": "#3B82F6"
+        },
+        {
+          "id": "h_bm_lbl_4",
+          "type": "text",
+          "x": 22,
+          "y": 510,
+          "width": 66,
+          "height": 20,
+          "text": "优酷",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "bm_name_4"
+        },
+        {
+          "id": "h_bm_card_5",
+          "type": "rect",
+          "x": 101,
+          "y": 462,
+          "width": 74,
+          "height": 74,
+          "radius": 18,
+          "code": "item_top_page",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.1,
+          "backdropBlur": 14,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "#5B5CE616"
+          }
+        },
+        {
+          "id": "h_bm_ic_5",
+          "type": "rect",
+          "x": 122,
+          "y": 474,
+          "width": 32,
+          "height": 32,
+          "radius": 10,
+          "code": "bm_icon_5",
+          "fill": "#22C55E24",
+          "stroke": "#22C55E66",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "h_bm_dot_5",
+          "type": "ellipse",
+          "x": 132,
+          "y": 484,
+          "width": 12,
+          "height": 12,
+          "code": "bm_dot_5",
+          "fill": "#22C55E"
+        },
+        {
+          "id": "h_bm_lbl_5",
+          "type": "text",
+          "x": 105,
+          "y": 510,
+          "width": 66,
+          "height": 20,
+          "text": "爱奇艺",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "bm_name_5"
+        },
+        {
+          "id": "h_bm_card_6",
+          "type": "rect",
+          "x": 184,
+          "y": 462,
+          "width": 74,
+          "height": 74,
+          "radius": 18,
+          "code": "item_top_page",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.1,
+          "backdropBlur": 14,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "#5B5CE616"
+          }
+        },
+        {
+          "id": "h_bm_ic_6",
+          "type": "rect",
+          "x": 205,
+          "y": 474,
+          "width": 32,
+          "height": 32,
+          "radius": 10,
+          "code": "bm_icon_6",
+          "fill": "#06B6D424",
+          "stroke": "#06B6D466",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "h_bm_dot_6",
+          "type": "ellipse",
+          "x": 215,
+          "y": 484,
+          "width": 12,
+          "height": 12,
+          "code": "bm_dot_6",
+          "fill": "#06B6D4"
+        },
+        {
+          "id": "h_bm_lbl_6",
+          "type": "text",
+          "x": 188,
+          "y": 510,
+          "width": 66,
+          "height": 20,
+          "text": "腾讯视频",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "bm_name_6"
+        },
+        {
+          "id": "h_bm_card_7",
+          "type": "rect",
+          "x": 267,
+          "y": 462,
+          "width": 74,
+          "height": 74,
+          "radius": 18,
+          "code": "item_top_page",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.1,
+          "backdropBlur": 14,
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "#5B5CE616"
+          }
+        },
+        {
+          "id": "h_bm_ic_7",
+          "type": "rect",
+          "x": 288,
+          "y": 474,
+          "width": 32,
+          "height": 32,
+          "radius": 10,
+          "code": "bm_icon_7",
+          "fill": "#0EA5E924",
+          "stroke": "#0EA5E966",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "h_bm_dot_7",
+          "type": "ellipse",
+          "x": 298,
+          "y": 484,
+          "width": 12,
+          "height": 12,
+          "code": "bm_dot_7",
+          "fill": "#0EA5E9"
+        },
+        {
+          "id": "h_bm_lbl_7",
+          "type": "text",
+          "x": 271,
+          "y": 510,
+          "width": 66,
+          "height": 20,
+          "text": "Vimeo",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "bm_name_7"
+        },
+        {
+          "id": "h_nav_pill_bg",
+          "type": "rect",
+          "x": 20,
+          "y": 562,
+          "width": 320,
+          "height": 62,
+          "radius": 31,
+          "code": "bg_floating_bottom_nav",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_nav_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_nav_bottom"
+              }
+            ]
+          },
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.2,
+          "backdropBlur": 18,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "#5B5CE624"
+          }
+        },
+        {
+          "id": "h_nav_active_pill",
+          "type": "rect",
+          "x": 26.0,
+          "y": 567,
+          "width": 102.7,
+          "height": 52,
+          "radius": 26,
+          "code": "bg_bottom_nav_active_pill",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 135,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$accent_start"
+              },
+              {
+                "offset": 1.0,
+                "color": "$accent_end"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "#6355EC44"
+          }
+        },
+        {
+          "id": "h_nav_ic_0",
+          "type": "ellipse",
+          "x": 68.3,
+          "y": 574,
+          "width": 18,
+          "height": 18,
+          "code": "ic_tab_browser",
+          "fill": "#FFFFFF"
+        },
+        {
+          "id": "h_nav_lbl_0",
+          "type": "text",
+          "x": 26.0,
+          "y": 596,
+          "width": 102.7,
+          "height": 18,
+          "text": "浏览器",
+          "fontSize": 11.5,
+          "fontWeight": 700,
+          "fill": "$text_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "nav_label_0"
+        },
+        {
+          "id": "h_nav_ic_1",
+          "type": "path",
+          "x": 171.0,
+          "y": 574,
+          "width": 18,
+          "height": 18,
+          "d": "M 9 2 L 9 13 M 4 8 L 9 13 L 14 8 M 3 16 L 15 16",
+          "fill": "transparent",
+          "code": "ic_tab_progress",
+          "stroke": "$text_secondary",
+          "strokeWidth": 2.0
+        },
+        {
+          "id": "h_nav_lbl_1",
+          "type": "text",
+          "x": 128.7,
+          "y": 596,
+          "width": 102.7,
+          "height": 18,
+          "text": "进度",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "nav_label_1"
+        },
+        {
+          "id": "h_nav_ic_2",
+          "type": "rect",
+          "x": 273.7,
+          "y": 575,
+          "width": 18,
+          "height": 15,
+          "radius": 3,
+          "code": "ic_tab_video",
+          "fill": "transparent",
+          "stroke": "$text_secondary",
+          "strokeWidth": 1.8
+        },
+        {
+          "id": "h_nav_lbl_2",
+          "type": "text",
+          "x": 231.3,
+          "y": 596,
+          "width": 102.7,
+          "height": 18,
+          "text": "视频",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "nav_label_2"
+        }
+      ],
+      "state": "style_e_home_primary"
+    },
+    {
+      "id": "progress",
+      "name": "下载进度",
+      "width": 360.0,
+      "height": 720.0,
+      "background": "$bg_canvas_top",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "p_bg_base",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 720,
+          "radius": 0,
+          "code": "bg_style_e_canvas",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 145,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$bg_canvas_top"
+              },
+              {
+                "offset": 0.45,
+                "color": "$bg_canvas_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$bg_canvas_bottom"
+              }
+            ]
+          }
+        },
+        {
+          "id": "p_orb_tr",
+          "type": "ellipse",
+          "x": 150,
+          "y": 12,
+          "width": 200,
+          "height": 200,
+          "code": "ambient_glow_tr",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#C4B5FD44"
+              },
+              {
+                "offset": 1.0,
+                "color": "#C4B5FD00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "p_orb_bl",
+          "type": "ellipse",
+          "x": 8,
+          "y": 500,
+          "width": 210,
+          "height": 210,
+          "code": "ambient_glow_bl",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#BFDBFE42"
+              },
+              {
+                "offset": 1.0,
+                "color": "#BFDBFE00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "p_orb_mid",
+          "type": "ellipse",
+          "x": 180,
+          "y": 345,
+          "width": 170,
+          "height": 170,
+          "code": "ambient_glow_mid",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#DDD6FE3B"
+              },
+              {
+                "offset": 1.0,
+                "color": "#DDD6FE00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "p_title",
+          "type": "text",
+          "x": 20,
+          "y": 44,
+          "width": 320,
+          "height": 32,
+          "text": "下载进度",
+          "fontSize": 20,
+          "fontWeight": 700,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "toolbar_progress"
+        },
+        {
+          "id": "p_queue_card",
+          "type": "rect",
+          "x": 18,
+          "y": 92,
+          "width": 324,
+          "height": 96,
+          "radius": 20,
+          "code": "sims_count_card",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.2,
+          "backdropBlur": 16,
+          "shadow": {
+            "dx": 0,
+            "dy": 6,
+            "blur": 16,
+            "spread": 0,
+            "color": "#5B5CE618"
+          }
+        },
+        {
+          "id": "p_queue_lbl",
+          "type": "text",
+          "x": 34,
+          "y": 106,
+          "width": 290,
+          "height": 22,
+          "text": "同时下载队列上限：4",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "sim_downloads_count"
+        },
+        {
+          "id": "p_slider_track",
+          "type": "rect",
+          "x": 34,
+          "y": 146,
+          "width": 292,
+          "height": 6,
+          "radius": 3,
+          "code": "slider_track",
+          "fill": "$outline_soft"
+        },
+        {
+          "id": "p_slider_active",
+          "type": "rect",
+          "x": 34,
+          "y": 146,
+          "width": 130,
+          "height": 6,
+          "radius": 3,
+          "code": "slider_active",
+          "fill": "$accent_solid"
+        },
+        {
+          "id": "p_slider_thumb",
+          "type": "ellipse",
+          "x": 154,
+          "y": 139,
+          "width": 20,
+          "height": 20,
+          "code": "slider_thumb",
+          "fill": "$accent_solid",
+          "stroke": "#FFFFFF",
+          "strokeWidth": 2.5
+        },
+        {
+          "id": "p_btn_pause",
+          "type": "rect",
+          "x": 18,
+          "y": 202,
+          "width": 102,
+          "height": 38,
+          "radius": 19,
+          "code": "btn_pause_all",
+          "fill": "$glass_btn_secondary",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "p_btn_pause_t",
+          "type": "text",
+          "x": 18,
+          "y": 206,
+          "width": 102,
+          "height": 30,
+          "text": "全部暂停",
+          "fontSize": 12.5,
+          "fontWeight": 700,
+          "fill": "$accent_deep",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "progress_pause_all"
+        },
+        {
+          "id": "p_btn_resume",
+          "type": "rect",
+          "x": 129,
+          "y": 202,
+          "width": 102,
+          "height": 38,
+          "radius": 19,
+          "code": "btn_resume_all",
+          "fill": "$glass_btn_secondary",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "p_btn_resume_t",
+          "type": "text",
+          "x": 129,
+          "y": 206,
+          "width": 102,
+          "height": 30,
+          "text": "全部继续",
+          "fontSize": 12.5,
+          "fontWeight": 700,
+          "fill": "$accent_deep",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "progress_resume_all"
+        },
+        {
+          "id": "p_btn_retry",
+          "type": "rect",
+          "x": 240,
+          "y": 202,
+          "width": 102,
+          "height": 38,
+          "radius": 19,
+          "code": "btn_retry_failed",
+          "fill": "$glass_btn_secondary",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "p_btn_retry_t",
+          "type": "text",
+          "x": 240,
+          "y": 206,
+          "width": 102,
+          "height": 30,
+          "text": "重试失败",
+          "fontSize": 12.5,
+          "fontWeight": 700,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "progress_retry_failed"
+        },
+        {
+          "id": "p_item_1",
+          "type": "rect",
+          "x": 18,
+          "y": 256,
+          "width": 324,
+          "height": 120,
+          "radius": 20,
+          "code": "item_progress",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.2,
+          "backdropBlur": 16,
+          "shadow": {
+            "dx": 0,
+            "dy": 6,
+            "blur": 16,
+            "spread": 0,
+            "color": "#5B5CE618"
+          }
+        },
+        {
+          "id": "p_thumb_1",
+          "type": "rect",
+          "x": 32,
+          "y": 270,
+          "width": 76,
+          "height": 76,
+          "radius": 14,
+          "code": "iv_thumbnail",
+          "fill": "$accent_tint",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "p_ititle_1",
+          "type": "text",
+          "x": 120,
+          "y": 272,
+          "width": 204,
+          "height": 28,
+          "text": "01_公开示例视频.mp4",
+          "fontSize": 14,
+          "fontWeight": 700,
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "tv_title"
+        },
+        {
+          "id": "p_bar_bg_1",
+          "type": "rect",
+          "x": 120,
+          "y": 314,
+          "width": 192,
+          "height": 7,
+          "radius": 3.5,
+          "code": "progress_track",
+          "fill": "$outline_soft"
+        },
+        {
+          "id": "p_bar_fg_1",
+          "type": "rect",
+          "x": 120,
+          "y": 314,
+          "width": 128,
+          "height": 7,
+          "radius": 3.5,
+          "code": "progress_indicator",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 90,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$accent_start"
+              },
+              {
+                "offset": 1.0,
+                "color": "$accent_end"
+              }
+            ]
+          }
+        },
+        {
+          "id": "p_stat_1",
+          "type": "text",
+          "x": 120,
+          "y": 328,
+          "width": 192,
+          "height": 20,
+          "text": "31.2 MB / 44.9 MB · 2.4 MB/s",
+          "fontSize": 12,
+          "fontWeight": 500,
+          "fill": "$text_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "tv_progress"
+        },
+        {
+          "id": "p_nav_pill_bg",
+          "type": "rect",
+          "x": 20,
+          "y": 638,
+          "width": 320,
+          "height": 62,
+          "radius": 31,
+          "code": "bg_floating_bottom_nav",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_nav_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_nav_bottom"
+              }
+            ]
+          },
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.2,
+          "backdropBlur": 18,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "#5B5CE624"
+          }
+        },
+        {
+          "id": "p_nav_active_pill",
+          "type": "rect",
+          "x": 128.7,
+          "y": 643,
+          "width": 102.7,
+          "height": 52,
+          "radius": 26,
+          "code": "bg_bottom_nav_active_pill",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 135,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$accent_start"
+              },
+              {
+                "offset": 1.0,
+                "color": "$accent_end"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "#6355EC44"
+          }
+        },
+        {
+          "id": "p_nav_ic_0",
+          "type": "ellipse",
+          "x": 68.3,
+          "y": 650,
+          "width": 18,
+          "height": 18,
+          "code": "ic_tab_browser",
+          "fill": "transparent",
+          "stroke": "$text_secondary",
+          "strokeWidth": 1.8
+        },
+        {
+          "id": "p_nav_lbl_0",
+          "type": "text",
+          "x": 26.0,
+          "y": 672,
+          "width": 102.7,
+          "height": 18,
+          "text": "浏览器",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "nav_label_0"
+        },
+        {
+          "id": "p_nav_ic_1",
+          "type": "path",
+          "x": 171.0,
+          "y": 650,
+          "width": 18,
+          "height": 18,
+          "d": "M 9 2 L 9 13 M 4 8 L 9 13 L 14 8 M 3 16 L 15 16",
+          "fill": "transparent",
+          "code": "ic_tab_progress",
+          "stroke": "$text_on_accent",
+          "strokeWidth": 2.0
+        },
+        {
+          "id": "p_nav_lbl_1",
+          "type": "text",
+          "x": 128.7,
+          "y": 672,
+          "width": 102.7,
+          "height": 18,
+          "text": "进度",
+          "fontSize": 11.5,
+          "fontWeight": 700,
+          "fill": "$text_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "nav_label_1"
+        },
+        {
+          "id": "p_nav_ic_2",
+          "type": "rect",
+          "x": 273.7,
+          "y": 651,
+          "width": 18,
+          "height": 15,
+          "radius": 3,
+          "code": "ic_tab_video",
+          "fill": "transparent",
+          "stroke": "$text_secondary",
+          "strokeWidth": 1.8
+        },
+        {
+          "id": "p_nav_lbl_2",
+          "type": "text",
+          "x": 231.3,
+          "y": 672,
+          "width": 102.7,
+          "height": 18,
+          "text": "视频",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "nav_label_2"
+        }
+      ],
+      "state": "style_e_progress"
+    },
+    {
+      "id": "videos",
+      "name": "本地视频",
+      "width": 360.0,
+      "height": 720.0,
+      "background": "$bg_canvas_top",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "v_bg_base",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 720,
+          "radius": 0,
+          "code": "bg_style_e_canvas",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 145,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$bg_canvas_top"
+              },
+              {
+                "offset": 0.45,
+                "color": "$bg_canvas_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$bg_canvas_bottom"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v_orb_tr",
+          "type": "ellipse",
+          "x": 150,
+          "y": 12,
+          "width": 200,
+          "height": 200,
+          "code": "ambient_glow_tr",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#C4B5FD44"
+              },
+              {
+                "offset": 1.0,
+                "color": "#C4B5FD00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v_orb_bl",
+          "type": "ellipse",
+          "x": 8,
+          "y": 500,
+          "width": 210,
+          "height": 210,
+          "code": "ambient_glow_bl",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#BFDBFE42"
+              },
+              {
+                "offset": 1.0,
+                "color": "#BFDBFE00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v_orb_mid",
+          "type": "ellipse",
+          "x": 180,
+          "y": 345,
+          "width": 170,
+          "height": 170,
+          "code": "ambient_glow_mid",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#DDD6FE3B"
+              },
+              {
+                "offset": 1.0,
+                "color": "#DDD6FE00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v_title",
+          "type": "text",
+          "x": 20,
+          "y": 44,
+          "width": 320,
+          "height": 32,
+          "text": "本地视频",
+          "fontSize": 20,
+          "fontWeight": 700,
+          "fill": "$text_primary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "toolbar_video"
+        },
+        {
+          "id": "v_search",
+          "type": "rect",
+          "x": 18,
+          "y": 90,
+          "width": 324,
+          "height": 44,
+          "radius": 16,
+          "code": "til_video_search",
+          "fill": "$glass_card_top",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.1,
+          "backdropBlur": 14
+        },
+        {
+          "id": "v_search_h",
+          "type": "text",
+          "x": 48,
+          "y": 96,
+          "width": 260,
+          "height": 32,
+          "text": "搜索视频文件名",
+          "fontSize": 13.5,
+          "fontWeight": 400,
+          "fill": "$text_hint",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "video_search_hint"
+        },
+        {
+          "id": "v_chip_0",
+          "type": "rect",
+          "x": 18,
+          "y": 146,
+          "width": 66,
+          "height": 32,
+          "radius": 16,
+          "code": "chip_filter_all",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 135,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$accent_start"
+              },
+              {
+                "offset": 1.0,
+                "color": "$accent_end"
+              }
+            ]
+          }
+        },
+        {
+          "id": "v_chip_t0",
+          "type": "text",
+          "x": 18,
+          "y": 149,
+          "width": 66,
+          "height": 26,
+          "text": "全部",
+          "fontSize": 12.5,
+          "fontWeight": 700,
+          "fill": "$text_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "video_filter_all"
+        },
+        {
+          "id": "v_chip_1",
+          "type": "rect",
+          "x": 92,
+          "y": 146,
+          "width": 66,
+          "height": 32,
+          "radius": 16,
+          "code": "chip_filter_video",
+          "fill": "$glass_card_top",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "v_chip_t1",
+          "type": "text",
+          "x": 92,
+          "y": 149,
+          "width": 66,
+          "height": 26,
+          "text": "视频",
+          "fontSize": 12.5,
+          "fontWeight": 500,
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "video_filter_video"
+        },
+        {
+          "id": "v_chip_2",
+          "type": "rect",
+          "x": 166,
+          "y": 146,
+          "width": 66,
+          "height": 32,
+          "radius": 16,
+          "code": "chip_filter_audio",
+          "fill": "$glass_card_top",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "v_chip_t2",
+          "type": "text",
+          "x": 166,
+          "y": 149,
+          "width": 66,
+          "height": 26,
+          "text": "音频",
+          "fontSize": 12.5,
+          "fontWeight": 500,
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "video_filter_audio"
+        },
+        {
+          "id": "v_chip_3",
+          "type": "rect",
+          "x": 240,
+          "y": 146,
+          "width": 76,
+          "height": 32,
+          "radius": 16,
+          "code": "chip_filter_private",
+          "fill": "$glass_card_top",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "v_chip_t3",
+          "type": "text",
+          "x": 240,
+          "y": 149,
+          "width": 76,
+          "height": 26,
+          "text": "私密库",
+          "fontSize": 12.5,
+          "fontWeight": 500,
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "video_filter_private"
+        },
+        {
+          "id": "v_item_1",
+          "type": "rect",
+          "x": 18,
+          "y": 194,
+          "width": 324,
+          "height": 102,
+          "radius": 20,
+          "code": "item_video",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.2,
+          "backdropBlur": 16,
+          "shadow": {
+            "dx": 0,
+            "dy": 6,
+            "blur": 16,
+            "spread": 0,
+            "color": "#5B5CE618"
+          }
+        },
+        {
+          "id": "v_thumb_1",
+          "type": "rect",
+          "x": 32,
+          "y": 206,
+          "width": 78,
+          "height": 78,
+          "radius": 14,
+          "code": "iv_video_thumb",
+          "fill": "$accent_tint",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "v_name_1",
+          "type": "text",
+          "x": 122,
+          "y": 212,
+          "width": 184,
+          "height": 34,
+          "text": "大象梦境_高清演示.mp4",
+          "fontSize": 14.5,
+          "fontWeight": 700,
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "tv_video_name"
+        },
+        {
+          "id": "v_meta_1",
+          "type": "text",
+          "x": 122,
+          "y": 250,
+          "width": 90,
+          "height": 22,
+          "text": "44.9 MB",
+          "fontSize": 12.5,
+          "fontWeight": 500,
+          "fill": "$text_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "tv_size"
+        },
+        {
+          "id": "v_badge_resume",
+          "type": "rect",
+          "x": 190,
+          "y": 249,
+          "width": 98,
+          "height": 22,
+          "radius": 11,
+          "code": "bg_badge_pill",
+          "fill": "$accent_tint"
+        },
+        {
+          "id": "v_resume_t",
+          "type": "text",
+          "x": 190,
+          "y": 250,
+          "width": 98,
+          "height": 20,
+          "text": "续播 02:15",
+          "fontSize": 11.5,
+          "fontWeight": 700,
+          "fill": "$accent_deep",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "tv_resume_progress"
+        },
+        {
+          "id": "v_nav_pill_bg",
+          "type": "rect",
+          "x": 20,
+          "y": 638,
+          "width": 320,
+          "height": 62,
+          "radius": 31,
+          "code": "bg_floating_bottom_nav",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 180,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$glass_nav_top"
+              },
+              {
+                "offset": 1.0,
+                "color": "$glass_nav_bottom"
+              }
+            ]
+          },
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.2,
+          "backdropBlur": 18,
+          "shadow": {
+            "dx": 0,
+            "dy": 8,
+            "blur": 20,
+            "spread": 0,
+            "color": "#5B5CE624"
+          }
+        },
+        {
+          "id": "v_nav_active_pill",
+          "type": "rect",
+          "x": 231.3,
+          "y": 643,
+          "width": 102.7,
+          "height": 52,
+          "radius": 26,
+          "code": "bg_bottom_nav_active_pill",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 135,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$accent_start"
+              },
+              {
+                "offset": 1.0,
+                "color": "$accent_end"
+              }
+            ]
+          },
+          "shadow": {
+            "dx": 0,
+            "dy": 4,
+            "blur": 12,
+            "spread": 0,
+            "color": "#6355EC44"
+          }
+        },
+        {
+          "id": "v_nav_ic_0",
+          "type": "ellipse",
+          "x": 68.3,
+          "y": 650,
+          "width": 18,
+          "height": 18,
+          "code": "ic_tab_browser",
+          "fill": "transparent",
+          "stroke": "$text_secondary",
+          "strokeWidth": 1.8
+        },
+        {
+          "id": "v_nav_lbl_0",
+          "type": "text",
+          "x": 26.0,
+          "y": 672,
+          "width": 102.7,
+          "height": 18,
+          "text": "浏览器",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "nav_label_0"
+        },
+        {
+          "id": "v_nav_ic_1",
+          "type": "path",
+          "x": 171.0,
+          "y": 650,
+          "width": 18,
+          "height": 18,
+          "d": "M 9 2 L 9 13 M 4 8 L 9 13 L 14 8 M 3 16 L 15 16",
+          "fill": "transparent",
+          "code": "ic_tab_progress",
+          "stroke": "$text_secondary",
+          "strokeWidth": 2.0
+        },
+        {
+          "id": "v_nav_lbl_1",
+          "type": "text",
+          "x": 128.7,
+          "y": 672,
+          "width": 102.7,
+          "height": 18,
+          "text": "进度",
+          "fontSize": 11.5,
+          "fontWeight": 500,
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "nav_label_1"
+        },
+        {
+          "id": "v_nav_ic_2",
+          "type": "rect",
+          "x": 273.7,
+          "y": 651,
+          "width": 18,
+          "height": 15,
+          "radius": 3,
+          "code": "ic_tab_video",
+          "fill": "transparent",
+          "stroke": "$text_on_accent",
+          "strokeWidth": 1.8
+        },
+        {
+          "id": "v_nav_lbl_2",
+          "type": "text",
+          "x": 231.3,
+          "y": 672,
+          "width": 102.7,
+          "height": 18,
+          "text": "视频",
+          "fontSize": 11.5,
+          "fontWeight": 700,
+          "fill": "$text_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "nav_label_2"
+        }
+      ],
+      "state": "style_e_videos"
+    },
+    {
+      "id": "settings",
+      "name": "设置",
+      "width": 360.0,
+      "height": 720.0,
+      "background": "$bg_canvas_top",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "s_bg_base",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 720,
+          "radius": 0,
+          "code": "bg_style_e_canvas",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 145,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$bg_canvas_top"
+              },
+              {
+                "offset": 0.45,
+                "color": "$bg_canvas_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$bg_canvas_bottom"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s_orb_tr",
+          "type": "ellipse",
+          "x": 150,
+          "y": 12,
+          "width": 200,
+          "height": 200,
+          "code": "ambient_glow_tr",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#C4B5FD44"
+              },
+              {
+                "offset": 1.0,
+                "color": "#C4B5FD00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s_orb_bl",
+          "type": "ellipse",
+          "x": 8,
+          "y": 500,
+          "width": 210,
+          "height": 210,
+          "code": "ambient_glow_bl",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#BFDBFE42"
+              },
+              {
+                "offset": 1.0,
+                "color": "#BFDBFE00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s_orb_mid",
+          "type": "ellipse",
+          "x": 180,
+          "y": 345,
+          "width": 170,
+          "height": 170,
+          "code": "ambient_glow_mid",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#DDD6FE3B"
+              },
+              {
+                "offset": 1.0,
+                "color": "#DDD6FE00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "s_title",
+          "type": "text",
+          "x": 54,
+          "y": 44,
+          "width": 240,
+          "height": 32,
+          "text": "设置",
+          "fontSize": 20,
+          "fontWeight": 700,
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "toolbar_settings"
+        },
+        {
+          "id": "s_sec_1",
+          "type": "text",
+          "x": 22,
+          "y": 92,
+          "width": 200,
+          "height": 22,
+          "text": "通用设置",
+          "fontSize": 13.5,
+          "fontWeight": 700,
+          "fill": "$accent_deep",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "settings_general"
+        },
+        {
+          "id": "s_card_1",
+          "type": "rect",
+          "x": 18,
+          "y": 120,
+          "width": 324,
+          "height": 290,
+          "radius": 20,
+          "code": "settings_group_card",
+          "fill": "$glass_card_top",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.2,
+          "backdropBlur": 16,
+          "shadow": {
+            "dx": 0,
+            "dy": 6,
+            "blur": 16,
+            "spread": 0,
+            "color": "#5B5CE618"
+          }
+        },
+        {
+          "id": "s_row_1",
+          "type": "text",
+          "x": 36,
+          "y": 136,
+          "width": 220,
+          "height": 26,
+          "text": "跟随系统深浅主题",
+          "fontSize": 14.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "is_auto_dark"
+        },
+        {
+          "id": "s_sw_1",
+          "type": "rect",
+          "x": 276,
+          "y": 136,
+          "width": 48,
+          "height": 28,
+          "radius": 14,
+          "code": "switch_off",
+          "fill": "$outline_soft"
+        },
+        {
+          "id": "s_sw_k1",
+          "type": "ellipse",
+          "x": 280,
+          "y": 140,
+          "width": 20,
+          "height": 20,
+          "code": "switch_thumb_off",
+          "fill": "#FFFFFF"
+        },
+        {
+          "id": "s_div_1",
+          "type": "rect",
+          "x": 36,
+          "y": 178,
+          "width": 288,
+          "height": 1,
+          "radius": 0,
+          "code": "divider_1",
+          "fill": "$divider_soft"
+        },
+        {
+          "id": "s_row_2",
+          "type": "text",
+          "x": 36,
+          "y": 194,
+          "width": 220,
+          "height": 26,
+          "text": "首页剪贴板链接检测",
+          "fontSize": 14.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "settings_clipboard_banner"
+        },
+        {
+          "id": "s_sw_2",
+          "type": "rect",
+          "x": 276,
+          "y": 194,
+          "width": 48,
+          "height": 28,
+          "radius": 14,
+          "code": "switch_on",
+          "fill": "$accent_solid"
+        },
+        {
+          "id": "s_sw_k2",
+          "type": "ellipse",
+          "x": 300,
+          "y": 198,
+          "width": 20,
+          "height": 20,
+          "code": "switch_thumb_on",
+          "fill": "#FFFFFF"
+        },
+        {
+          "id": "s_div_2",
+          "type": "rect",
+          "x": 36,
+          "y": 236,
+          "width": 288,
+          "height": 1,
+          "radius": 0,
+          "code": "divider_2",
+          "fill": "$divider_soft"
+        },
+        {
+          "id": "s_row_3",
+          "type": "text",
+          "x": 36,
+          "y": 248,
+          "width": 240,
+          "height": 24,
+          "text": "浏览器标识（User-Agent）",
+          "fontSize": 14.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "layout_browser_user_agent"
+        },
+        {
+          "id": "s_row_3s",
+          "type": "text",
+          "x": 36,
+          "y": 272,
+          "width": 240,
+          "height": 20,
+          "text": "系统默认（Android WebView）",
+          "fontSize": 12,
+          "fontWeight": 400,
+          "fill": "$text_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "tv_user_agent_summary"
+        },
+        {
+          "id": "s_div_3",
+          "type": "rect",
+          "x": 36,
+          "y": 302,
+          "width": 288,
+          "height": 1,
+          "radius": 0,
+          "code": "divider_3",
+          "fill": "$divider_soft"
+        },
+        {
+          "id": "s_row_4",
+          "type": "text",
+          "x": 36,
+          "y": 314,
+          "width": 240,
+          "height": 24,
+          "text": "私密文件夹密码锁",
+          "fontSize": 14.5,
+          "fontWeight": 500,
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "layout_private_vault_lock"
+        },
+        {
+          "id": "s_row_4s",
+          "type": "text",
+          "x": 36,
+          "y": 338,
+          "width": 240,
+          "height": 20,
+          "text": "未开启",
+          "fontSize": 12,
+          "fontWeight": 400,
+          "fill": "$text_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "tv_private_vault_status"
+        },
+        {
+          "id": "s_div_4",
+          "type": "rect",
+          "x": 36,
+          "y": 366,
+          "width": 288,
+          "height": 1,
+          "radius": 0,
+          "code": "divider_4",
+          "fill": "$divider_soft"
+        },
+        {
+          "id": "s_row_5",
+          "type": "text",
+          "x": 36,
+          "y": 376,
+          "width": 260,
+          "height": 24,
+          "text": "检查浩科版更新（签名校验）",
+          "fontSize": 14.5,
+          "fontWeight": 700,
+          "fill": "$accent_deep",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "layout_check_haoke_update"
+        }
+      ],
+      "state": "style_e_settings"
+    },
+    {
+      "id": "dialog_popup",
+      "name": "弹窗与菜单规范",
+      "width": 360.0,
+      "height": 640.0,
+      "background": "$bg_canvas_top",
+      "unit": "dp",
+      "scale": 1,
+      "children": [
+        {
+          "id": "d_bg_base",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 640,
+          "radius": 0,
+          "code": "bg_style_e_canvas",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 145,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$bg_canvas_top"
+              },
+              {
+                "offset": 0.45,
+                "color": "$bg_canvas_mid"
+              },
+              {
+                "offset": 1.0,
+                "color": "$bg_canvas_bottom"
+              }
+            ]
+          }
+        },
+        {
+          "id": "d_orb_tr",
+          "type": "ellipse",
+          "x": 150,
+          "y": 12,
+          "width": 200,
+          "height": 200,
+          "code": "ambient_glow_tr",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#C4B5FD44"
+              },
+              {
+                "offset": 1.0,
+                "color": "#C4B5FD00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "d_orb_bl",
+          "type": "ellipse",
+          "x": 8,
+          "y": 420,
+          "width": 210,
+          "height": 210,
+          "code": "ambient_glow_bl",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#BFDBFE42"
+              },
+              {
+                "offset": 1.0,
+                "color": "#BFDBFE00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "d_orb_mid",
+          "type": "ellipse",
+          "x": 180,
+          "y": 307,
+          "width": 170,
+          "height": 170,
+          "code": "ambient_glow_mid",
+          "fillGradient": {
+            "type": "radial",
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "#DDD6FE3B"
+              },
+              {
+                "offset": 1.0,
+                "color": "#DDD6FE00"
+              }
+            ]
+          }
+        },
+        {
+          "id": "d_scrim",
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "width": 360,
+          "height": 640,
+          "radius": 0,
+          "code": "modal_scrim",
+          "fill": "#1214284D"
+        },
+        {
+          "id": "d_modal",
+          "type": "rect",
+          "x": 28,
+          "y": 156,
+          "width": 304,
+          "height": 268,
+          "radius": 24,
+          "code": "style_e_alert_dialog",
+          "fill": "$modal_surface",
+          "stroke": "$glass_stroke_bright",
+          "strokeWidth": 1.2,
+          "backdropBlur": 20,
+          "shadow": {
+            "dx": 0,
+            "dy": 14,
+            "blur": 32,
+            "spread": 0,
+            "color": "#1E1B4B33"
+          }
+        },
+        {
+          "id": "d_modal_title",
+          "type": "text",
+          "x": 50,
+          "y": 178,
+          "width": 260,
+          "height": 28,
+          "text": "手动粘贴视频链接",
+          "fontSize": 17.5,
+          "fontWeight": 700,
+          "fill": "$text_primary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "dialog_title"
+        },
+        {
+          "id": "d_modal_desc",
+          "type": "text",
+          "x": 50,
+          "y": 212,
+          "width": 260,
+          "height": 22,
+          "text": "支持直接粘贴网页地址或视频直链",
+          "fontSize": 13,
+          "fontWeight": 400,
+          "fill": "$text_secondary",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "dialog_subtitle"
+        },
+        {
+          "id": "d_modal_input",
+          "type": "rect",
+          "x": 50,
+          "y": 250,
+          "width": 260,
+          "height": 48,
+          "radius": 14,
+          "code": "dialog_text_input",
+          "fill": "$input_surface",
+          "stroke": "$outline_focus",
+          "strokeWidth": 1.2
+        },
+        {
+          "id": "d_modal_hint",
+          "type": "text",
+          "x": 64,
+          "y": 262,
+          "width": 232,
+          "height": 24,
+          "text": "https://...",
+          "fontSize": 13.5,
+          "fontWeight": 400,
+          "fill": "$text_hint",
+          "align": "left",
+          "verticalAlign": "center",
+          "code": "dialog_input_hint"
+        },
+        {
+          "id": "d_btn_cancel",
+          "type": "rect",
+          "x": 118,
+          "y": 356,
+          "width": 86,
+          "height": 40,
+          "radius": 20,
+          "code": "dialog_btn_negative",
+          "fill": "$glass_btn_secondary",
+          "stroke": "$outline_soft",
+          "strokeWidth": 1.0
+        },
+        {
+          "id": "d_btn_cancel_t",
+          "type": "text",
+          "x": 118,
+          "y": 361,
+          "width": 86,
+          "height": 30,
+          "text": "取消",
+          "fontSize": 13.5,
+          "fontWeight": 700,
+          "fill": "$text_secondary",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "all_text_cancel"
+        },
+        {
+          "id": "d_btn_ok",
+          "type": "rect",
+          "x": 214,
+          "y": 356,
+          "width": 96,
+          "height": 40,
+          "radius": 20,
+          "code": "dialog_btn_positive",
+          "fillGradient": {
+            "type": "linear",
+            "angle": 135,
+            "stops": [
+              {
+                "offset": 0.0,
+                "color": "$accent_start"
+              },
+              {
+                "offset": 1.0,
+                "color": "$accent_end"
+              }
+            ]
+          }
+        },
+        {
+          "id": "d_btn_ok_t",
+          "type": "text",
+          "x": 214,
+          "y": 361,
+          "width": 96,
+          "height": 30,
+          "text": "解析下载",
+          "fontSize": 13.5,
+          "fontWeight": 700,
+          "fill": "$text_on_accent",
+          "align": "center",
+          "verticalAlign": "center",
+          "code": "clipboard_parse_download"
+        }
+      ],
+      "state": "style_e_modal_surface"
+    }
+  ]
+}

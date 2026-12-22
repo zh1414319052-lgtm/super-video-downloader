@@ -30,6 +30,7 @@ class NotificationsHelper(private val context: Context) {
     }
 
     fun createNotificationBuilder(task: VideoTaskItem): Pair<Int, NotificationCompat.Builder> {
+        val l10nContext = AppLanguageHelper.localizedContext(context)
         val taskPercent = if (task.percentFromBytes == 0F) task.percent else task.percentFromBytes
 
         val builder = NotificationCompat.Builder(
@@ -38,51 +39,51 @@ class NotificationsHelper(private val context: Context) {
 
         builder.setContentTitle(File(task.fileName).name).setContentText(task.lineInfo)
             .setSmallIcon(android.R.drawable.stat_sys_download).setOngoing(false)
-            .setProgress(100, taskPercent.toInt(), false).addAction(notificationActionOpen(false))
+            .setProgress(100, taskPercent.toInt(), false).addAction(notificationActionOpen(false, l10nContext = l10nContext))
 
         when (task.taskState) {
             VideoTaskState.PREPARE -> {
-                builder.setSubText(context.resources.getString(R.string.download_preparing))
+                builder.setSubText(l10nContext.getString(R.string.download_preparing))
                     .setProgress(0, 0, true)
                 builder.setOngoing(false).setSmallIcon(android.R.drawable.stat_sys_download_done)
-                builder.addAction(createCancelBroadcastMessage(task.mId))
+                builder.addAction(createCancelBroadcastMessage(task.mId, l10nContext))
             }
 
             VideoTaskState.PENDING -> {
-                builder.setSubText(context.resources.getString(R.string.download_pending))
+                builder.setSubText(l10nContext.getString(R.string.download_pending))
                     .setProgress(0, 0, true)
                 builder.setOngoing(false).setSmallIcon(android.R.drawable.stat_sys_download_done)
-                builder.addAction(createCancelBroadcastMessage(task.mId))
+                builder.addAction(createCancelBroadcastMessage(task.mId, l10nContext))
             }
 
             VideoTaskState.DOWNLOADING -> {
-                builder.setSubText(context.resources.getString(R.string.download_downloading))
+                builder.setSubText(l10nContext.getString(R.string.download_downloading))
                     .setProgress(100, taskPercent.toInt(), false)
                 builder.setOngoing(false).setSmallIcon(android.R.drawable.stat_sys_download)
                 if (task.isLive) {
-                    builder.addAction(createStopAndSaveBroadcastMessage(task.mId))
+                    builder.addAction(createStopAndSaveBroadcastMessage(task.mId, l10nContext))
                 } else if (!task.lineInfo.contains("merging", true)) {
-                    builder.addAction(createPauseBroadcastMessage(task.mId))
+                    builder.addAction(createPauseBroadcastMessage(task.mId, l10nContext))
                 }
-                builder.addAction(createCancelBroadcastMessage(task.mId))
+                builder.addAction(createCancelBroadcastMessage(task.mId, l10nContext))
             }
 
             VideoTaskState.PAUSE -> {
-                builder.setSubText(context.resources.getString(R.string.download_paused))
+                builder.setSubText(l10nContext.getString(R.string.download_paused))
                 builder.setProgress(100, taskPercent.toInt(), false)
                 builder.setOngoing(false).setSmallIcon(android.R.drawable.stat_sys_download)
-                builder.addAction(createResumeBroadcastMessage(task.mId))
-                builder.addAction(createCancelBroadcastMessage(task.mId))
+                builder.addAction(createResumeBroadcastMessage(task.mId, l10nContext))
+                builder.addAction(createCancelBroadcastMessage(task.mId, l10nContext))
             }
 
             VideoTaskState.SUCCESS -> {
                 builder.clearActions()
-                val actionOpenInApp = notificationActionOpen(true)
-                val actionWatch = notificationActionWatch(task.fileName)
+                val actionOpenInApp = notificationActionOpen(true, l10nContext = l10nContext)
+                val actionWatch = notificationActionWatch(task.fileName, l10nContext)
                 val actionWatchIntent = notificationIntentWatch(task.fileName)
 
                 builder.setContentIntent(actionWatchIntent)
-                builder.setSubText(context.resources.getString(R.string.download_success))
+                builder.setSubText(l10nContext.getString(R.string.download_success))
                     .setProgress(0, 0, false)
                 builder.setOngoing(false).setSmallIcon(android.R.drawable.stat_sys_download_done)
                 builder.addAction(actionOpenInApp).addAction(actionWatch)
@@ -90,19 +91,19 @@ class NotificationsHelper(private val context: Context) {
 
             VideoTaskState.ERROR, VideoTaskState.ENOSPC -> {
                 builder.clearActions()
-                val action = notificationActionOpen(true)
+                val action = notificationActionOpen(true, isError = true, l10nContext = l10nContext)
 
-                val errorText = context.resources.getString(R.string.download_error)
+                val errorText = l10nContext.getString(R.string.download_error)
                 builder.setSubText(errorText)
                 builder.setContentText("$errorText " + task.errorMessage)
                     .setProgress(100, taskPercent.toInt(), false)
                 builder.setOngoing(false).setSmallIcon(android.R.drawable.stat_sys_download_done)
                 builder.addAction(action)
-                builder.addAction(createResumeBroadcastMessage(task.mId))
+                builder.addAction(createResumeBroadcastMessage(task.mId, l10nContext))
             }
 
             VideoTaskState.CANCELED -> {
-                builder.setSubText(context.resources.getString(R.string.download_canceled))
+                builder.setSubText(l10nContext.getString(R.string.download_canceled))
                 builder.setProgress(0, 0, false)
                 builder.setOngoing(false).setSmallIcon(android.R.drawable.stat_sys_download)
             }
@@ -123,7 +124,9 @@ class NotificationsHelper(private val context: Context) {
 
 
     private fun notificationActionOpen(
-        isFinished: Boolean, isError: Boolean = false
+        isFinished: Boolean,
+        isError: Boolean = false,
+        l10nContext: Context = AppLanguageHelper.localizedContext(context)
     ): NotificationCompat.Action {
         val intent = Intent(
             context, MainActivity::class.java
@@ -144,15 +147,18 @@ class NotificationsHelper(private val context: Context) {
         }
         return NotificationCompat.Action(
             android.R.drawable.stat_sys_download_done,
-            context.resources.getString(R.string.download_open_in_app),
+            l10nContext.getString(R.string.download_open_in_app),
             pendingIntent
         )
     }
 
-    private fun notificationActionWatch(filename: String): NotificationCompat.Action {
+    private fun notificationActionWatch(
+        filename: String,
+        l10nContext: Context = AppLanguageHelper.localizedContext(context)
+    ): NotificationCompat.Action {
         return NotificationCompat.Action(
             android.R.drawable.stat_sys_download_done,
-            context.resources.getString(R.string.download_watch_in_app),
+            l10nContext.getString(R.string.download_watch_in_app),
             notificationIntentWatch(filename)
         )
     }
@@ -176,50 +182,62 @@ class NotificationsHelper(private val context: Context) {
         }
     }
 
-    private fun createCancelBroadcastMessage(taskId: String): NotificationCompat.Action {
+    private fun createCancelBroadcastMessage(
+        taskId: String,
+        l10nContext: Context = AppLanguageHelper.localizedContext(context)
+    ): NotificationCompat.Action {
         val intent = Intent(context, NotificationReceiver::class.java)
         intent.putExtra(NotificationReceiver.TASK_ID, taskId)
         intent.action = NotificationReceiver.ACTION_CANCEL
 
         return NotificationCompat.Action(
             android.R.drawable.stat_sys_download_done,
-            context.resources.getString(R.string.progress_menu_cancel),
+            l10nContext.getString(R.string.progress_menu_cancel),
             createActionIntent(intent, taskId.hashCode())
         )
     }
 
-    private fun createStopAndSaveBroadcastMessage(taskId: String): NotificationCompat.Action {
+    private fun createStopAndSaveBroadcastMessage(
+        taskId: String,
+        l10nContext: Context = AppLanguageHelper.localizedContext(context)
+    ): NotificationCompat.Action {
         val intent = Intent(context, NotificationReceiver::class.java)
         intent.putExtra(NotificationReceiver.TASK_ID, taskId)
         intent.action = NotificationReceiver.ACTION_STOP_AND_SAVE
 
         return NotificationCompat.Action(
             android.R.drawable.stat_sys_download_done,
-            context.resources.getString(R.string.progress_menu_stop_and_save),
+            l10nContext.getString(R.string.progress_menu_stop_and_save),
             createActionIntent(intent, taskId.hashCode())!!
         )
     }
 
-    private fun createPauseBroadcastMessage(taskId: String): NotificationCompat.Action {
+    private fun createPauseBroadcastMessage(
+        taskId: String,
+        l10nContext: Context = AppLanguageHelper.localizedContext(context)
+    ): NotificationCompat.Action {
         val intent = Intent(context, NotificationReceiver::class.java)
         intent.putExtra(NotificationReceiver.TASK_ID, taskId)
         intent.action = NotificationReceiver.ACTION_PAUSE
 
         return NotificationCompat.Action(
             android.R.drawable.stat_sys_download_done,
-            context.resources.getString(R.string.progress_menu_pause),
+            l10nContext.getString(R.string.progress_menu_pause),
             createActionIntent(intent, taskId.hashCode())!!
         )
     }
 
-    private fun createResumeBroadcastMessage(taskId: String): NotificationCompat.Action {
+    private fun createResumeBroadcastMessage(
+        taskId: String,
+        l10nContext: Context = AppLanguageHelper.localizedContext(context)
+    ): NotificationCompat.Action {
         val intent = Intent(context, NotificationReceiver::class.java)
         intent.putExtra(NotificationReceiver.TASK_ID, taskId)
         intent.action = NotificationReceiver.ACTION_RESUME
 
         return NotificationCompat.Action(
             android.R.drawable.stat_sys_download_done,
-            context.resources.getString(R.string.progress_menu_resume),
+            l10nContext.getString(R.string.progress_menu_resume),
             createActionIntent(intent, taskId.hashCode())!!
         )
     }
@@ -239,15 +257,14 @@ class NotificationsHelper(private val context: Context) {
     private fun createChannel(appContext: Context) {
         // Make a channel if necessary
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            // Create the NotificationChannel, but only on API 26+ because
-            // the NotificationChannel class is new and not in the support library
-            val name = appContext.applicationInfo.loadLabel(appContext.packageManager)
+            val l10nContext = AppLanguageHelper.localizedContext(appContext)
+            val name = l10nContext.getString(R.string.app_name)
             val importance = NotificationManager.IMPORTANCE_HIGH
             val channel = NotificationChannel(NOTIFICATION_CHANNEL_ID, name, importance)
             channel.setSound(null, null)
 
             channel.description =
-                context.getString(R.string.app_download_channel_description)
+                l10nContext.getString(R.string.app_download_channel_description)
             // Add the channel
             notificationManager.createNotificationChannel(channel)
         }

@@ -1,6 +1,10 @@
 package com.myAllVideoBrowser
 
+import android.app.Activity
+import android.content.Context
+import android.content.res.Configuration as AndroidConfiguration
 import android.os.Build
+import android.os.Bundle
 import android.webkit.CookieManager
 import androidx.webkit.WebViewCompat
 import androidx.work.Configuration
@@ -12,9 +16,11 @@ import com.getkeepsafe.relinker.ReLinker
 import com.myAllVideoBrowser.data.repository.AdBlockRepository
 import com.myAllVideoBrowser.di.component.DaggerAppComponent
 import com.myAllVideoBrowser.ui.main.home.browser.adblocker.AdBlockEngine
+import com.myAllVideoBrowser.util.AppLanguageHelper
 import com.myAllVideoBrowser.util.AppLogger
 import com.myAllVideoBrowser.util.ContextUtils
 import com.myAllVideoBrowser.util.FileUtil
+import com.myAllVideoBrowser.util.PrivateVaultManager
 import com.myAllVideoBrowser.util.SharedPrefHelper
 import com.myAllVideoBrowser.util.downloaders.generic_downloader.DaggerWorkerFactory
 import com.myAllVideoBrowser.util.proxy_utils.ProxyWorker
@@ -57,6 +63,11 @@ open class DLApplication : DaggerApplication(), Configuration.Provider {
     @Inject
     lateinit var adBlockEngine: AdBlockEngine
 
+    @Inject
+    lateinit var privateVaultManager: PrivateVaultManager
+
+    private var startedActivityCount = 0
+
     private var isYoutubeDLInitialized = false
 
     var isWebViewAvailable = true
@@ -68,6 +79,15 @@ open class DLApplication : DaggerApplication(), Configuration.Provider {
             .build()
 
     private lateinit var appComponent: AndroidInjector<DLApplication>
+
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(AppLanguageHelper.wrapContext(base))
+    }
+
+    override fun onConfigurationChanged(newConfig: AndroidConfiguration) {
+        super.onConfigurationChanged(newConfig)
+        AppLanguageHelper.applyToContextResources(this)
+    }
 
     override fun applicationInjector(): AndroidInjector<out DaggerApplication> {
         if (!::appComponent.isInitialized) {
@@ -81,7 +101,33 @@ open class DLApplication : DaggerApplication(), Configuration.Provider {
     }
 
     override fun onCreate() {
+        AppLanguageHelper.applyToContextResources(this)
         super.onCreate()
+        val initialNightMode = if (sharedPrefHelper.isDarkMode()) {
+            androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES
+        } else {
+            androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_NO
+        }
+        androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode(initialNightMode)
+
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {}
+            override fun onActivityStarted(activity: Activity) {
+                startedActivityCount++
+            }
+            override fun onActivityResumed(activity: Activity) {}
+            override fun onActivityPaused(activity: Activity) {}
+            override fun onActivityStopped(activity: Activity) {
+                startedActivityCount = (startedActivityCount - 1).coerceAtLeast(0)
+                if (startedActivityCount == 0 && !activity.isChangingConfigurations) {
+                    if (::privateVaultManager.isInitialized && privateVaultManager.isLockEnabled()) {
+                        privateVaultManager.lock()
+                    }
+                }
+            }
+            override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}
+            override fun onActivityDestroyed(activity: Activity) {}
+        })
 
         checkWebViewAvailability()
 

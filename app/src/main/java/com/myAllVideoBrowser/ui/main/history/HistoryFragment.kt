@@ -12,6 +12,7 @@ import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.myAllVideoBrowser.R
 import com.myAllVideoBrowser.databinding.FragmentHistoryBinding
 import com.myAllVideoBrowser.ui.component.adapter.HistoryAdapter
@@ -78,7 +79,16 @@ class HistoryFragment : BaseFragment() {
 
             this.searchHistoryView.editText.addTextChangedListener(searchTextChangeListener)
             this.clearButton.setOnClickListener {
-                historyModel.clearHistory()
+                context?.let { ctx ->
+                    MaterialAlertDialogBuilder(ctx)
+                        .setTitle(R.string.clear_history)
+                        .setMessage(R.string.clear_history_confirm_message)
+                        .setPositiveButton(R.string.clear_history) { _, _ ->
+                            historyModel.clearHistory()
+                        }
+                        .setNegativeButton(R.string.all_text_cancel, null)
+                        .show()
+                }
             }
 
             ViewCompat.setOnApplyWindowInsetsListener(this.root) { v, insets ->
@@ -146,7 +156,7 @@ class HistoryFragment : BaseFragment() {
         }
 
         override fun onMenuClicked(view: View, id: String) {
-
+            showPopupMenu(view, id)
         }
 
         override fun onAllHistoryDeleteClicked() {

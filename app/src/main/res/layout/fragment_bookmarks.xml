@@ -15,21 +15,25 @@
         android:id="@+id/bookmarks_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:background="?attr/colorSurfaceContainer">
+        android:background="@drawable/bg_style_e_canvas">
 
         <com.google.android.material.appbar.AppBarLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@android:color/transparent"
             app:elevation="0dp">
 
             <com.google.android.material.appbar.MaterialToolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
-                app:navigationIcon="@drawable/arrow_back24px"
+                android:background="@android:color/transparent"
                 app:navigationContentDescription="@string/all_text_cancel"
+                app:navigationIcon="@drawable/arrow_back24px"
+                app:navigationIconTint="@color/style_e_text_primary"
                 app:title="@string/bookmarks_list"
-                app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge" />
+                app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+                app:titleTextColor="@color/style_e_text_primary" />
 
         </com.google.android.material.appbar.AppBarLayout>
 

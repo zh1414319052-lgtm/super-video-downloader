@@ -5,6 +5,9 @@ import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
+import com.myAllVideoBrowser.R
+import com.myAllVideoBrowser.util.AppLanguageHelper
+import com.myAllVideoBrowser.util.ContextUtils
 import com.myAllVideoBrowser.util.FileUtil.Companion.getFileSizeReadable
 import com.myAllVideoBrowser.util.RoomConverter
 import com.myAllVideoBrowser.util.downloaders.generic_downloader.models.VideoTaskState
@@ -53,16 +56,33 @@ data class ProgressInfo(
 
     @Ignore
     var downloadStatusFormatted: String = ""
-        get() = when (downloadStatus) {
-            VideoTaskState.DOWNLOADING -> "downloading"
-            VideoTaskState.SUCCESS -> "success"
-            VideoTaskState.PAUSE -> "pause"
-            VideoTaskState.PENDING -> "pending"
-            VideoTaskState.PREPARE -> "prepare"
-            VideoTaskState.ENOSPC -> "failed"
-            VideoTaskState.ERROR -> "failed"
-            VideoTaskState.ENQUEUE -> "enqueued"
-            else -> "undefined"
+        get() {
+            val appContext = ContextUtils.getApplicationContext()
+            if (appContext != null) {
+                val l10n = AppLanguageHelper.localizedContext(appContext)
+                return when (downloadStatus) {
+                    VideoTaskState.DOWNLOADING -> l10n.getString(R.string.download_downloading)
+                    VideoTaskState.SUCCESS -> l10n.getString(R.string.download_success)
+                    VideoTaskState.PAUSE -> l10n.getString(R.string.download_paused)
+                    VideoTaskState.PENDING -> l10n.getString(R.string.download_pending)
+                    VideoTaskState.PREPARE -> l10n.getString(R.string.download_preparing)
+                    VideoTaskState.ENOSPC, VideoTaskState.ERROR -> l10n.getString(R.string.download_error)
+                    VideoTaskState.ENQUEUE -> l10n.getString(R.string.download_enqueued)
+                    VideoTaskState.CANCELED -> l10n.getString(R.string.download_canceled)
+                    else -> ""
+                }
+            }
+            return when (downloadStatus) {
+                VideoTaskState.DOWNLOADING -> "downloading"
+                VideoTaskState.SUCCESS -> "success"
+                VideoTaskState.PAUSE -> "pause"
+                VideoTaskState.PENDING -> "pending"
+                VideoTaskState.PREPARE -> "prepare"
+                VideoTaskState.ENOSPC, VideoTaskState.ERROR -> "failed"
+                VideoTaskState.ENQUEUE -> "enqueued"
+                VideoTaskState.CANCELED -> "canceled"
+                else -> ""
+            }
         }
 
     override fun equals(other: Any?): Boolean {
@@ -71,9 +91,12 @@ data class ProgressInfo(
         other as ProgressInfo
         return id == other.id &&
                 downloadId == other.downloadId &&
+                title == other.title &&
+                thumbnail == other.thumbnail &&
                 progressDownloaded == other.progressDownloaded &&
                 progressTotal == other.progressTotal &&
                 downloadStatus == other.downloadStatus &&
+                isLive == other.isLive &&
                 isM3u8 == other.isM3u8 &&
                 isRegularDownload == other.isRegularDownload &&
                 isDetectedBySuperX == other.isDetectedBySuperX &&
@@ -85,9 +108,12 @@ data class ProgressInfo(
     override fun hashCode(): Int {
         var result = id.hashCode()
         result = 31 * result + downloadId.hashCode()
+        result = 31 * result + title.hashCode()
+        result = 31 * result + thumbnail.hashCode()
         result = 31 * result + progressDownloaded.hashCode()
         result = 31 * result + progressTotal.hashCode()
         result = 31 * result + downloadStatus
+        result = 31 * result + isLive.hashCode()
         result = 31 * result + isM3u8.hashCode()
         result = 31 * result + isRegularDownload.hashCode()
         result = 31 * result + isDetectedBySuperX.hashCode()

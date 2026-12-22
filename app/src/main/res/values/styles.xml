@@ -1,25 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
 
     <style name="Theme.App.Starting" parent="Theme.SplashScreen">
-        <!-- Set the splash screen background, animated icon, and animation duration. -->
-        <item name="windowSplashScreenBackground">?attr/colorSurfaceContainer</item>
-
-        <!-- Use windowSplashScreenAnimatedIcon to add either a drawable or an
-             animated drawable. One of these is required. -->
+        <item name="windowSplashScreenBackground">@color/style_e_canvas_top</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher</item>
-        <!-- Required for animated icons -->
-        <item name="windowSplashScreenAnimationDuration">200</item>
+        <item name="windowSplashScreenAnimationDuration">180</item>
         <item name="postSplashScreenTheme">@style/AppTheme</item>
     </style>
 
+    <!-- Base application theme: Style E Liquid Frost Violet Glass -->
+    <style name="Base.AppTheme" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/style_e_canvas_top</item>
+        <item name="android:colorBackground">@color/style_e_surface</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
 
-    <!-- Base application theme. -->
-    <style name="Base.AppTheme" parent="Theme.Material3.DayNight">
-        <item name="android:windowBackground">?attr/colorSurfaceContainer</item>
+        <!-- Complete Material 3 Color Tokens -->
+        <item name="colorPrimary">@color/style_e_primary</item>
+        <item name="colorOnPrimary">@color/style_e_on_primary</item>
+        <item name="colorPrimaryContainer">@color/style_e_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/style_e_on_primary_container</item>
+
+        <item name="colorSecondary">@color/style_e_secondary</item>
+        <item name="colorOnSecondary">@color/style_e_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/style_e_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/style_e_on_secondary_container</item>
+
+        <item name="colorTertiary">@color/style_e_primary_end</item>
+        <item name="colorOnTertiary">@color/style_e_on_primary</item>
+        <item name="colorTertiaryContainer">@color/style_e_primary_container</item>
+        <item name="colorOnTertiaryContainer">@color/style_e_on_primary_container</item>
+
+        <item name="colorSurface">@color/style_e_surface</item>
+        <item name="colorOnSurface">@color/style_e_text_primary</item>
+        <item name="colorSurfaceVariant">@color/style_e_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/style_e_text_secondary</item>
+
+        <item name="colorSurfaceContainerLowest">@color/style_e_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/style_e_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/style_e_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/style_e_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/style_e_surface_container_highest</item>
+
+        <item name="colorOutline">@color/style_e_outline</item>
+        <item name="colorOutlineVariant">@color/style_e_outline_variant</item>
+        <item name="colorControlHighlight">@color/style_e_ripple</item>
+        <item name="colorControlActivated">@color/style_e_primary</item>
+
+        <item name="colorError">@color/style_e_error</item>
+        <item name="colorOnError">@color/style_e_on_error</item>
+        <item name="colorErrorContainer">@color/style_e_error_container</item>
+        <item name="colorOnErrorContainer">@color/style_e_on_error_container</item>
+
+        <item name="android:textColorPrimary">@color/style_e_text_primary</item>
+        <item name="android:textColorSecondary">@color/style_e_text_secondary</item>
+        <item name="android:textColorHint">@color/style_e_text_hint</item>
+
+        <!-- Zero M3 Lavender Bleed: All Popups, Menus, Dialogs & Sheets -->
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.StyleE.MaterialAlertDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.StyleE.MaterialAlertDialog</item>
+        <item name="popupMenuStyle">@style/Widget.StyleE.PopupMenu</item>
+        <item name="android:popupMenuStyle">@style/Widget.StyleE.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.StyleE.PopupMenu.Overflow</item>
+        <item name="actionBarPopupTheme">@style/ThemeOverlay.StyleE.PopupMenu</item>
+        <item name="popupMenuBackground">@drawable/bg_frost_popup_menu</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.StyleE.BottomSheetDialog</item>
+
+        <!-- Styled Interactive Controls -->
+        <item name="sliderStyle">@style/Widget.StyleE.Slider</item>
+        <item name="materialSwitchStyle">@style/Widget.StyleE.MaterialSwitch</item>
+        <item name="materialDividerStyle">@style/Widget.StyleE.Divider</item>
+        <item name="chipStyle">@style/Widget.StyleE.Chip.Filter</item>
+        <item name="textInputStyle">@style/Widget.StyleE.TextInputLayout</item>
     </style>
 
     <style name="AppTheme" parent="Base.AppTheme">
         <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="AppTheme.Player" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="android:windowBackground">@color/style_e_player_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorPrimary">@color/style_e_primary_start</item>
+        <item name="colorOnPrimary">@color/style_e_on_primary</item>
+        <item name="colorSurface">@color/style_e_player_bg</item>
+        <item name="colorOnSurface">@color/white</item>
+        <item name="colorSurfaceContainerHigh">#FA1A1E36</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.StyleE.MaterialAlertDialog.Dark</item>
+        <item name="popupMenuStyle">@style/Widget.StyleE.PopupMenu</item>
     </style>
 
     <style name="AppTheme.Launcher">
@@ -28,6 +98,158 @@
         <item name="android:windowContentOverlay">@null</item>
     </style>
 
+    <!-- Frosted High-Opacity Modal Dialogs (NEVER set android:background on ThemeOverlay) -->
+    <style name="ThemeOverlay.StyleE.MaterialAlertDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/style_e_surface_modal</item>
+        <item name="colorSurfaceContainerLowest">@color/style_e_surface_modal</item>
+        <item name="colorSurfaceContainerLow">@color/style_e_surface_modal</item>
+        <item name="colorSurfaceContainer">@color/style_e_surface_modal</item>
+        <item name="colorSurfaceContainerHigh">@color/style_e_surface_modal</item>
+        <item name="colorSurfaceContainerHighest">@color/style_e_surface_modal</item>
+        <item name="colorPrimary">@color/style_e_primary</item>
+        <item name="colorOnSurface">@color/style_e_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/style_e_text_secondary</item>
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.StyleE</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.StyleE.Title</item>
+        <item name="materialAlertDialogBodyTextStyle">@style/MaterialAlertDialog.StyleE.Body</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.StyleE.DialogButton.Positive</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.StyleE.DialogButton.Neutral</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.StyleE.DialogButton.Neutral</item>
+    </style>
+
+    <style name="ThemeOverlay.StyleE.MaterialAlertDialog.Dark" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">#FA1E223D</item>
+        <item name="colorSurfaceContainerHigh">#FA1E223D</item>
+        <item name="colorPrimary">#FF8388FF</item>
+        <item name="colorOnSurface">#FFF2F4FF</item>
+        <item name="colorOnSurfaceVariant">#FFA2A9CE</item>
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.StyleE</item>
+    </style>
+
+    <style name="MaterialAlertDialog.StyleE" parent="MaterialAlertDialog.Material3">
+        <item name="shapeAppearance">@style/ShapeAppearance.StyleE.Dialog</item>
+        <item name="backgroundInsetStart">20dp</item>
+        <item name="backgroundInsetEnd">20dp</item>
+    </style>
+
+    <style name="ShapeAppearance.StyleE.Dialog" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+
+    <style name="MaterialAlertDialog.StyleE.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textColor">@color/style_e_text_primary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="MaterialAlertDialog.StyleE.Body" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textColor">@color/style_e_text_secondary</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <style name="Widget.StyleE.DialogButton.Positive" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/style_e_primary</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Widget.StyleE.DialogButton.Neutral" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/style_e_text_secondary</item>
+    </style>
+
+    <!-- Frosted High-Opacity Overflow & Context Popup Menus -->
+    <style name="Widget.StyleE.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_frost_popup_menu</item>
+        <item name="android:popupElevation">10dp</item>
+        <item name="android:overlapAnchor">false</item>
+    </style>
+
+    <style name="Widget.StyleE.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/bg_frost_popup_menu</item>
+        <item name="android:popupElevation">10dp</item>
+    </style>
+
+    <style name="ThemeOverlay.StyleE.PopupMenu" parent="ThemeOverlay.Material3.Light">
+        <item name="colorSurface">@color/style_e_surface_modal</item>
+        <item name="colorSurfaceContainer">@color/style_e_surface_modal</item>
+        <item name="colorSurfaceContainerHigh">@color/style_e_surface_modal</item>
+        <item name="colorOnSurface">@color/style_e_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/style_e_text_secondary</item>
+        <item name="android:textColorPrimary">@color/style_e_text_primary</item>
+        <item name="popupMenuBackground">@drawable/bg_frost_popup_menu</item>
+    </style>
+
+    <!-- Bottom Sheet -->
+    <style name="ThemeOverlay.StyleE.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="colorSurface">@color/style_e_surface_modal</item>
+        <item name="colorSurfaceContainerLow">@color/style_e_surface_modal</item>
+        <item name="bottomSheetStyle">@style/Widget.StyleE.BottomSheet</item>
+    </style>
+
+    <style name="Widget.StyleE.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearance">@style/ShapeAppearance.StyleE.BottomSheet</item>
+        <item name="backgroundTint">@color/style_e_surface_modal</item>
+    </style>
+
+    <style name="ShapeAppearance.StyleE.BottomSheet" parent="ShapeAppearance.Material3.LargeComponent">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">24dp</item>
+        <item name="cornerSizeTopRight">24dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
+    <!-- Clean Round-Thumb Slider (No M3 4dp vertical bar bug) -->
+    <style name="Widget.StyleE.Slider" parent="Widget.Material3.Slider">
+        <item name="thumbColor">@color/style_e_primary</item>
+        <item name="thumbRadius">10dp</item>
+        <item name="thumbWidth">20dp</item>
+        <item name="thumbHeight">20dp</item>
+        <item name="thumbStrokeColor">@color/white</item>
+        <item name="thumbStrokeWidth">2dp</item>
+        <item name="thumbTrackGapSize">0dp</item>
+        <item name="trackHeight">6dp</item>
+        <item name="trackColorActive">@color/style_e_primary</item>
+        <item name="trackColorInactive">@color/style_e_outline_variant</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="tickVisible">false</item>
+    </style>
+
+    <!-- High-Contrast Indigo-Violet Switch -->
+    <style name="Widget.StyleE.MaterialSwitch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="trackTint">@color/selector_style_e_switch_track</item>
+        <item name="thumbTint">@color/selector_style_e_switch_thumb</item>
+        <item name="trackDecorationTint">@android:color/transparent</item>
+    </style>
+
+    <!-- Subtle Soft Lavender Divider -->
+    <style name="Widget.StyleE.Divider" parent="Widget.Material3.MaterialDivider">
+        <item name="dividerColor">@color/style_e_divider</item>
+        <item name="dividerThickness">1dp</item>
+    </style>
+
+    <!-- Filter Chip Style -->
+    <style name="Widget.StyleE.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/selector_style_e_chip_bg</item>
+        <item name="chipStrokeColor">@color/selector_style_e_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textColor">@color/selector_style_e_chip_text</item>
+        <item name="checkedIconTint">@color/style_e_on_primary</item>
+        <item name="chipCornerRadius">18dp</item>
+    </style>
+
+    <!-- Recessed TextInputLayout (Distinct from Modal/Card Surfaces) -->
+    <style name="Widget.StyleE.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/style_e_input_bg</item>
+        <item name="boxStrokeColor">@color/style_e_primary</item>
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="hintTextColor">@color/style_e_primary</item>
+    </style>
+
+    <!-- Reusable Shape Overlays -->
     <style name="customImageViewRounded" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">16dp</item>
@@ -39,7 +261,12 @@
 
     <style name="ShapeAppearanceOverlay.App.rounded" parent="">
         <item name="cornerFamily">rounded</item>
-        <item name="cornerSize">8dp</item>
+        <item name="cornerSize">12dp</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.StyleE.IconSquircle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">11dp</item>
     </style>
 
 </resources>

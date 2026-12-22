@@ -22,16 +22,18 @@
     </data>
 
     <com.google.android.material.card.MaterialCardView
-        style="?attr/materialCardViewFilledStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="12dp"
-        android:layout_marginVertical="4dp"
+        android:layout_marginHorizontal="14dp"
+        android:layout_marginVertical="5dp"
         android:clickable="true"
         android:focusable="true"
         android:onClick="@{(view) -> historyListener.onHistoryOpenClicked(view, historyId)}"
-        app:cardCornerRadius="16dp"
-        app:strokeWidth="0dp">
+        app:cardBackgroundColor="@color/style_e_glass_card_top"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="3dp"
+        app:strokeColor="@color/style_e_glass_stroke_bright"
+        app:strokeWidth="1dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"

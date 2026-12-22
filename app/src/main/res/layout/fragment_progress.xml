@@ -28,7 +28,8 @@
 
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@android:color/transparent">
 
         <com.google.android.material.appbar.AppBarLayout
             android:id="@+id/appbar"
@@ -37,39 +38,129 @@
             android:background="@android:color/transparent"
             app:elevation="0dp">
 
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/toolbar"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:background="@android:color/transparent"
+                app:title="@string/title_progress"
+                app:titleCentered="true"
+                app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge"
+                app:titleTextColor="@color/style_e_text_primary" />
+
+            <!-- Frosted Queue Concurrency Island -->
             <LinearLayout
                 android:id="@+id/sims_count"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginHorizontal="18dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="10dp"
+                android:background="@drawable/bg_frost_card"
+                android:elevation="4dp"
                 android:orientation="vertical"
-                android:padding="16dp">
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/sim_downloads_count"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@{(context.getString(R.string.queue_downloads_size) + settingsViewModel.queueSize)}"
-                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium" />
-
+                    android:textColor="@color/style_e_text_primary"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/sims_count_slider"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
                     android:contentDescription="@string/queue_downloads_size"
                     android:stepSize="1"
                     android:valueFrom="1"
                     android:valueTo="8" />
             </LinearLayout>
 
-
-            <com.google.android.material.appbar.MaterialToolbar
-                android:id="@+id/toolbar"
+            <LinearLayout
+                android:id="@+id/layout_batch_actions"
                 android:layout_width="match_parent"
-                android:layout_height="?attr/actionBarSize"
-                app:title="@string/title_progress"
-                app:titleCentered="true"
-                app:titleTextAppearance="@style/TextAppearance.Material3.TitleLarge" />
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingHorizontal="18dp"
+                android:paddingBottom="10dp"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_pause_all"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_frost_secondary"
+                    android:ellipsize="end"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/progress_pause_all"
+                    android:textColor="@color/style_e_primary_deep"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@null"
+                    app:icon="@drawable/pause_circle_24px"
+                    app:iconGravity="textStart"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/style_e_primary_deep" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_resume_all"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_frost_secondary"
+                    android:ellipsize="end"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/progress_resume_all"
+                    android:textColor="@color/style_e_primary_deep"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@null"
+                    app:icon="@drawable/resume_24px"
+                    app:iconGravity="textStart"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/style_e_primary_deep" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_retry_failed"
+                    android:layout_width="0dp"
+                    android:layout_height="38dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_btn_frost_secondary"
+                    android:ellipsize="end"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:maxLines="1"
+                    android:paddingHorizontal="6dp"
+                    android:stateListAnimator="@null"
+                    android:text="@string/progress_retry_failed"
+                    android:textColor="@color/style_e_text_primary"
+                    android:textSize="12.5sp"
+                    android:textStyle="bold"
+                    app:backgroundTint="@null"
+                    app:icon="@drawable/ic_replay_24px"
+                    app:iconGravity="textStart"
+                    app:iconSize="16dp"
+                    app:iconTint="@color/style_e_text_primary" />
+
+            </LinearLayout>
 
         </com.google.android.material.appbar.AppBarLayout>
 
@@ -83,7 +174,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
                 android:clipToPadding="false"
-                android:paddingBottom="80dp"
+                android:paddingHorizontal="6dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="108dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -91,18 +184,21 @@
                 android:id="@+id/layout_empty"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="@dimen/padding_large"
+                android:paddingHorizontal="28dp"
+                android:paddingBottom="88dp"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/iv_empty_icon"
-                    android:layout_width="120dp"
-                    android:layout_height="120dp"
+                    android:layout_width="104dp"
+                    android:layout_height="104dp"
                     android:layout_marginBottom="@dimen/padding_normal"
                     android:adjustViewBounds="true"
+                    android:background="@drawable/bg_frost_card"
                     android:importantForAccessibility="no"
+                    android:padding="22dp"
                     android:scaleType="centerInside"
                     android:src="@drawable/ic_empty"
                     app:layout_constraintBottom_toTopOf="@id/tv_empty_text"
@@ -110,7 +206,7 @@
                     app:layout_constraintRight_toRightOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.Rounded"
-                    app:tint="?attr/colorOutlineVariant" />
+                    app:tint="@color/style_e_primary" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/tv_empty_text"
@@ -119,13 +215,12 @@
                     android:text="@string/progress_empty_message"
                     android:textAlignment="center"
                     android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textColor="@color/style_e_text_secondary"
                     app:layout_constraintBottom_toBottomOf="parent"
                     app:layout_constraintLeft_toLeftOf="parent"
                     app:layout_constraintRight_toRightOf="parent"
                     app:layout_constraintTop_toBottomOf="@id/iv_empty_icon" />
             </androidx.constraintlayout.widget.ConstraintLayout>
-
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 

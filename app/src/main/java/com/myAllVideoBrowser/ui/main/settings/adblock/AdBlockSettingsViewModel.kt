@@ -3,8 +3,11 @@ package com.myAllVideoBrowser.ui.main.settings.adblock
 import androidx.databinding.ObservableArrayList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.myAllVideoBrowser.R
 import com.myAllVideoBrowser.data.local.room.entity.AdBlockList
 import com.myAllVideoBrowser.data.repository.AdBlockRepository
+import com.myAllVideoBrowser.util.AppLanguageHelper
+import com.myAllVideoBrowser.util.ContextUtils
 import com.myAllVideoBrowser.util.SingleLiveEvent
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -42,11 +45,12 @@ class AdBlockSettingsViewModel @Inject constructor(
 
     fun addCustomList(name: String, url: String) {
         if (name.isBlank() || url.isBlank()) {
-            errorEvent.value = "Name and URL cannot be empty"
+            val l10n = AppLanguageHelper.localizedContext(ContextUtils.getApplicationContext())
+            errorEvent.value = l10n.getString(R.string.adblock_empty_input_error)
             return
         }
         viewModelScope.launch {
-            repository.addCustomList(name, url)
+            repository.addCustomList(name.trim(), url.trim())
         }
     }
 
@@ -74,7 +78,8 @@ class AdBlockSettingsViewModel @Inject constructor(
             val success = repository.downloadList(list)
             downloadingIds.remove(list.id)
             if (!success) {
-                errorEvent.value = "Failed to download list from ${list.url}"
+                val l10n = AppLanguageHelper.localizedContext(ContextUtils.getApplicationContext())
+                errorEvent.value = l10n.getString(R.string.adblock_download_failed_format, list.url ?: "")
             }
         }
     }

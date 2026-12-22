@@ -46,41 +46,53 @@ class IntentUtil @Inject constructor(private val fileUtil: FileUtil) {
     }
 
     fun shareVideo(context: Context, uri: Uri) {
-        val intent = Intent(Intent.ACTION_SEND)
-        intent.type = "video/*"
-        val fileSupported = fileUtil.isFileApiSupportedByUri(context, uri)
-        if (fileSupported) {
-            val fileUri = FileProvider.getUriForFile(
-                context,
-                context.applicationContext.packageName + ".provider",
-                uri.toFile()
+        try {
+            val mimeType = fileUtil.getMimeTypeForUri(context, uri)
+            val intent = Intent(Intent.ACTION_SEND)
+            val fileSupported = fileUtil.isFileApiSupportedByUri(context, uri)
+            val shareUri: Uri = if (fileSupported && uri.scheme == "file") {
+                FileProvider.getUriForFile(
+                    context,
+                    context.applicationContext.packageName + ".provider",
+                    uri.toFile()
+                )
+            } else {
+                uri
+            }
+            intent.type = mimeType
+            intent.clipData = ClipData.newRawUri("", shareUri)
+            intent.putExtra(Intent.EXTRA_STREAM, shareUri)
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+            val resInfoList: List<ResolveInfo> = context.packageManager.queryIntentActivities(
+                intent,
+                PackageManager.MATCH_DEFAULT_ONLY
             )
-            intent.setDataAndType(fileUri, "video/mp4")
-            intent.clipData = ClipData.newRawUri("", fileUri)
-            intent.putExtra(Intent.EXTRA_STREAM, fileUri)
-        } else {
-            intent.clipData = ClipData.newRawUri("", uri)
-            intent.putExtra(Intent.EXTRA_STREAM, uri)
-        }
+            for (resolveInfo in resInfoList) {
+                val packageName = resolveInfo.activityInfo.packageName
+                try {
+                    context.grantUriPermission(
+                        packageName,
+                        shareUri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    )
+                } catch (_: Throwable) {
+                }
+            }
 
-        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-
-        val resInfoList: List<ResolveInfo> = context.packageManager.queryIntentActivities(
-            intent,
-            PackageManager.MATCH_DEFAULT_ONLY
-        )
-        for (resolveInfo in resInfoList) {
-            val packageName = resolveInfo.activityInfo.packageName
-            context.grantUriPermission(
-                packageName,
-                uri,
-                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
-            )
-        }
-
-        if (intent.resolveActivityInfo(context.packageManager, 0) != null) {
-            context.startActivity(Intent.createChooser(intent, "Share via:"))
-        } else {
+            if (intent.resolveActivity(context.packageManager) != null) {
+                context.startActivity(
+                    Intent.createChooser(intent, context.getString(R.string.share_via))
+                )
+            } else {
+                Toast.makeText(
+                    context,
+                    context.getString(R.string.video_share_message),
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        } catch (e: Throwable) {
+            AppLogger.e("shareVideo failed: ${e.message}")
             Toast.makeText(
                 context,
                 context.getString(R.string.video_share_message),

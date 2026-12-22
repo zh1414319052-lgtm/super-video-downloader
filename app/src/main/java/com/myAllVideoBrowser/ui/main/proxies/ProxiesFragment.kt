@@ -109,7 +109,7 @@ class ProxiesFragment : BaseFragment() {
                     }
                 } else {
                     Toast.makeText(
-                        requireContext(), "Invalid host or port", Toast.LENGTH_SHORT
+                        requireContext(), R.string.invalid_host_or_port, Toast.LENGTH_SHORT
                     ).show()
                 }
             }

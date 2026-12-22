@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Base misty lilac-blue diagonal wash -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:centerColor="@color/style_e_canvas_mid"
+                android:endColor="@color/style_e_canvas_bottom"
+                android:startColor="@color/style_e_canvas_top"
+                android:type="linear" />
+        </shape>
+    </item>
+    <!-- Soft top-right lavender frosted light glow -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.88"
+                android:centerY="0.16"
+                android:endColor="#00000000"
+                android:gradientRadius="65%p"
+                android:startColor="@color/style_e_orb_violet"
+                android:type="radial" />
+        </shape>
+    </item>
+    <!-- Soft bottom-left ice-blue frosted light glow -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.14"
+                android:centerY="0.82"
+                android:endColor="#00000000"
+                android:gradientRadius="60%p"
+                android:startColor="@color/style_e_orb_blue"
+                android:type="radial" />
+        </shape>
+    </item>
+</layer-list>

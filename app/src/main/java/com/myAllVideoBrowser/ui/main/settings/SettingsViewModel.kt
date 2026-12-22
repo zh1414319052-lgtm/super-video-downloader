@@ -8,6 +8,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.myAllVideoBrowser.data.local.room.entity.HistoryItem
 import com.myAllVideoBrowser.data.local.room.entity.PageInfo
 import com.myAllVideoBrowser.data.repository.HistoryRepository
@@ -16,6 +17,7 @@ import com.myAllVideoBrowser.ui.main.base.BaseViewModel
 import com.myAllVideoBrowser.util.FileUtil
 import com.myAllVideoBrowser.util.SharedPrefHelper
 import com.myAllVideoBrowser.util.SingleLiveEvent
+import com.myAllVideoBrowser.util.UserAgentPreset
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -129,6 +131,17 @@ class SettingsViewModel @Inject constructor(
     private val _isPlayerButtonsAtBottomNoShadow = MutableLiveData(false)
     val isPlayerButtonsAtBottomNoShadow: LiveData<Boolean> = _isPlayerButtonsAtBottomNoShadow
 
+    private val _isClipboardBannerEnabled = MutableLiveData(true)
+    val isClipboardBannerEnabled: LiveData<Boolean> = _isClipboardBannerEnabled
+
+    private val _userAgentPreset = MutableLiveData(UserAgentPreset.DEFAULT)
+    val userAgentPreset: LiveData<UserAgentPreset> = _userAgentPreset
+
+    private val _customUserAgent = MutableLiveData("")
+    val customUserAgent: LiveData<String> = _customUserAgent
+
+    val userAgentChangedEvent = SingleLiveEvent<Unit>()
+
     override fun start() {
         viewModelScope.launch(Dispatchers.IO) {
             val simDownloadsCount = sharedPrefHelper.getMaxSimultaneousDownloads()
@@ -163,6 +176,9 @@ class SettingsViewModel @Inject constructor(
             val downloadSubtitles = sharedPrefHelper.getIsDownloadSubtitles()
             val playerButtonsAtBottomNoShadow =
                 sharedPrefHelper.getIsPlayerButtonsAtBottomNoShadow()
+            val clipboardBannerEnabled = sharedPrefHelper.getIsClipboardBannerEnabled()
+            val uaPreset = UserAgentPreset.fromKey(sharedPrefHelper.getUserAgentPreset())
+            val customUa = sharedPrefHelper.getCustomUserAgent()
 
             val isExternal = sharedPrefHelper.getIsExternalUse()
             val isAppDir = sharedPrefHelper.getIsAppDirUse()
@@ -202,6 +218,9 @@ class SettingsViewModel @Inject constructor(
                 _isAdBlockOn.value = adBlockOn
                 _isDownloadSubtitles.value = downloadSubtitles
                 _isPlayerButtonsAtBottomNoShadow.value = playerButtonsAtBottomNoShadow
+                _isClipboardBannerEnabled.value = clipboardBannerEnabled
+                _userAgentPreset.value = uaPreset
+                _customUserAgent.value = customUa
             }
         }
     }
@@ -214,6 +233,28 @@ class SettingsViewModel @Inject constructor(
             _isPlayerButtonsAtBottomNoShadow.postValue(isEnabled)
             viewModelScope.launch(Dispatchers.IO) {
                 sharedPrefHelper.setIsPlayerButtonsAtBottomNoShadow(isEnabled)
+            }
+        }
+    }
+
+    fun setIsClipboardBannerEnabled(isEnabled: Boolean) {
+        if (_isClipboardBannerEnabled.value != isEnabled) {
+            _isClipboardBannerEnabled.postValue(isEnabled)
+            viewModelScope.launch(Dispatchers.IO) {
+                sharedPrefHelper.setIsClipboardBannerEnabled(isEnabled)
+            }
+        }
+    }
+
+    fun setUserAgentConfig(preset: UserAgentPreset, customUa: String = _customUserAgent.value ?: "") {
+        val cleaned = customUa.trim()
+        _userAgentPreset.value = preset
+        _customUserAgent.value = cleaned
+        viewModelScope.launch(Dispatchers.IO) {
+            sharedPrefHelper.setUserAgentPreset(preset.key)
+            sharedPrefHelper.setCustomUserAgent(cleaned)
+            withContext(Dispatchers.Main) {
+                userAgentChangedEvent.call()
             }
         }
     }
@@ -555,6 +596,31 @@ class SettingsViewModel @Inject constructor(
         openImportHistoryEvent.call()
     }
 
+    fun importHistoryFromUri(context: Context, uri: Uri) {
+        val appContext = context.applicationContext
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val jsonString = appContext.contentResolver.openInputStream(uri)?.bufferedReader()
+                    ?.use { it.readText() }
+                if (jsonString.isNullOrBlank()) {
+                    importHistoryEvent.postValue(false)
+                    return@launch
+                }
+                val type = object : TypeToken<List<HistoryItem>>() {}.type
+                val items: List<HistoryItem>? = Gson().fromJson(jsonString, type)
+                if (items == null) {
+                    importHistoryEvent.postValue(false)
+                    return@launch
+                }
+                historyRepository.bulkSaveHistory(items)
+                importHistoryEvent.postValue(true)
+            } catch (e: Throwable) {
+                e.printStackTrace()
+                importHistoryEvent.postValue(false)
+            }
+        }
+    }
+
     fun importHistory(items: List<HistoryItem>) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -589,6 +655,33 @@ class SettingsViewModel @Inject constructor(
 
     fun openImportBookmarks() {
         openImportBookmarksEvent.call()
+    }
+
+    fun importBookmarksFromUri(context: Context, uri: Uri) {
+        val appContext = context.applicationContext
+        viewModelScope.launch(Dispatchers.IO) {
+            try {
+                val jsonString = appContext.contentResolver.openInputStream(uri)?.bufferedReader()
+                    ?.use { it.readText() }
+                if (jsonString.isNullOrBlank()) {
+                    importBookmarksEvent.postValue(false)
+                    return@launch
+                }
+                val type = object : TypeToken<List<PageInfo>>() {}.type
+                val items: List<PageInfo>? = Gson().fromJson(jsonString, type)
+                if (items == null) {
+                    importBookmarksEvent.postValue(false)
+                    return@launch
+                }
+                for (item in items) {
+                    topPagesRepository.saveTopPage(item)
+                }
+                importBookmarksEvent.postValue(true)
+            } catch (e: Throwable) {
+                e.printStackTrace()
+                importBookmarksEvent.postValue(false)
+            }
+        }
     }
 
     fun importBookmarks(items: List<PageInfo>) {

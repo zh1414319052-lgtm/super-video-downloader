@@ -7,6 +7,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -68,14 +69,49 @@ class ProgressFragment : BaseFragment() {
             this.rvProgress.layoutManager = managerL
             this.rvProgress.adapter = progressAdapter
 
-            val coreCount = Runtime.getRuntime().availableProcessors()
-            this.simsCountSlider.valueTo = coreCount.toFloat()
-            val initialSize = settingsViewModel?.queueSize?.get() ?: 1
+            val coreCount = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
+            this.simsCountSlider.valueTo = coreCount.coerceAtLeast(2).toFloat()
+            this.simsCountSlider.isEnabled = coreCount > 1
+            val initialSize = (settingsViewModel?.queueSize?.get() ?: 1).coerceIn(1, coreCount)
             this.simsCountSlider.value = initialSize.toFloat()
             this.simsCountSlider.addOnChangeListener(simsThreadsListener)
             val simsText =
                 getString(R.string.queue_downloads_size) + " $initialSize"
             this.simDownloadsCount.text = simsText
+
+            this.btnPauseAll.setOnClickListener {
+                progressViewModel.pauseAllDownloads { count ->
+                    val ctx = context ?: return@pauseAllDownloads
+                    val msg = if (count > 0) {
+                        ctx.getString(R.string.progress_paused_count, count)
+                    } else {
+                        ctx.getString(R.string.progress_no_matching_tasks)
+                    }
+                    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                }
+            }
+            this.btnResumeAll.setOnClickListener {
+                progressViewModel.resumeAllDownloads { count ->
+                    val ctx = context ?: return@resumeAllDownloads
+                    val msg = if (count > 0) {
+                        ctx.getString(R.string.progress_resumed_count, count)
+                    } else {
+                        ctx.getString(R.string.progress_no_matching_tasks)
+                    }
+                    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                }
+            }
+            this.btnRetryFailed.setOnClickListener {
+                progressViewModel.retryFailedDownloads { count ->
+                    val ctx = context ?: return@retryFailedDownloads
+                    val msg = if (count > 0) {
+                        ctx.getString(R.string.progress_retried_count, count)
+                    } else {
+                        ctx.getString(R.string.progress_no_matching_tasks)
+                    }
+                    Toast.makeText(ctx, msg, Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         return dataBinding.root
@@ -87,8 +123,9 @@ class ProgressFragment : BaseFragment() {
         handleDownloadVideoEvent()
 
         settingsViewModel.queueSize.observe(viewLifecycleOwner) { currentSize ->
-            val size = currentSize ?: 1
-            dataBinding.simsCountSlider.value = size.coerceIn(1, Runtime.getRuntime().availableProcessors()).toFloat()
+            val maxCores = Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
+            val size = (currentSize ?: 1).coerceIn(1, maxCores)
+            dataBinding.simsCountSlider.value = size.toFloat()
             dataBinding.simDownloadsCount.text = "${getString(R.string.queue_downloads_size)} $size"
         }
 
@@ -98,14 +135,16 @@ class ProgressFragment : BaseFragment() {
                     progressAdapter.setData(lists)
                     dataBinding.layoutEmpty.visibility =
                         if (lists.isEmpty()) View.VISIBLE else View.GONE
+                    dataBinding.layoutBatchActions.visibility =
+                        if (lists.isEmpty()) View.GONE else View.VISIBLE
                 }
             }
         }
     }
 
-    override fun onDestroy() {
+    override fun onDestroyView() {
         this.dataBinding.simsCountSlider.removeOnChangeListener(simsThreadsListener)
-        super.onDestroy()
+        super.onDestroyView()
     }
 
     private val simsThreadsListener = Slider.OnChangeListener { _, value, fromUser ->

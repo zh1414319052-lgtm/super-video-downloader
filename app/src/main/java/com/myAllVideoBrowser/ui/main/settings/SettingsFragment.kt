@@ -23,12 +23,16 @@ import com.myAllVideoBrowser.R
 import com.myAllVideoBrowser.data.local.room.entity.HistoryItem
 import com.myAllVideoBrowser.data.local.room.entity.PageInfo
 import com.myAllVideoBrowser.databinding.FragmentSettingsBinding
+import com.myAllVideoBrowser.ui.component.dialog.PrivateVaultDialogHelper
 import com.myAllVideoBrowser.ui.main.base.BaseFragment
 import com.myAllVideoBrowser.ui.main.home.MainActivity
 import com.myAllVideoBrowser.ui.main.settings.adblock.AdBlockSettingsFragment
+import com.myAllVideoBrowser.updates.HaokeUpdateController
 import com.myAllVideoBrowser.util.FileUtil
 import com.myAllVideoBrowser.util.IntentUtil
+import com.myAllVideoBrowser.util.PrivateVaultManager
 import com.myAllVideoBrowser.util.SystemUtil
+import com.myAllVideoBrowser.util.UserAgentPreset
 import com.myAllVideoBrowser.util.get
 import javax.inject.Inject
 
@@ -54,6 +58,9 @@ class SettingsFragment : BaseFragment() {
     @Inject
     lateinit var viewModelFactory: ViewModelProvider.Factory
 
+    @Inject
+    lateinit var privateVaultManager: PrivateVaultManager
+
     private lateinit var dataBinding: FragmentSettingsBinding
     private lateinit var settingsViewModel: SettingsViewModel
 
@@ -64,22 +71,8 @@ class SettingsFragment : BaseFragment() {
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             result.data?.data?.let { uri ->
-                try {
-                    val jsonString =
-                        context?.contentResolver?.openInputStream(uri)?.bufferedReader()
-                            ?.use { it.readText() }
-                    if (jsonString != null) {
-                        val type = object : TypeToken<List<HistoryItem>>() {}.type
-                        val items: List<HistoryItem> = Gson().fromJson(jsonString, type)
-                        settingsViewModel.importHistory(items)
-                    } else {
-                        Toast.makeText(context, R.string.history_imported_error, Toast.LENGTH_SHORT)
-                            .show()
-                    }
-                } catch (e: Throwable) {
-                    e.printStackTrace()
-                    Toast.makeText(context, R.string.history_imported_error, Toast.LENGTH_SHORT)
-                        .show()
+                context?.let { ctx ->
+                    settingsViewModel.importHistoryFromUri(ctx, uri)
                 }
             }
         }
@@ -90,25 +83,8 @@ class SettingsFragment : BaseFragment() {
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             result.data?.data?.let { uri ->
-                try {
-                    val jsonString =
-                        context?.contentResolver?.openInputStream(uri)?.bufferedReader()
-                            ?.use { it.readText() }
-                    if (jsonString != null) {
-                        val type = object : TypeToken<List<PageInfo>>() {}.type
-                        val items: List<PageInfo> = Gson().fromJson(jsonString, type)
-                        settingsViewModel.importBookmarks(items)
-                    } else {
-                        Toast.makeText(
-                            context,
-                            R.string.bookmarks_imported_error,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                } catch (e: Throwable) {
-                    e.printStackTrace()
-                    Toast.makeText(context, R.string.bookmarks_imported_error, Toast.LENGTH_SHORT)
-                        .show()
+                context?.let { ctx ->
+                    settingsViewModel.importBookmarksFromUri(ctx, uri)
                 }
             }
         }
@@ -185,6 +161,7 @@ class SettingsFragment : BaseFragment() {
         setupTextUpdateCallbacks()
         setupHelpButtons()
         setupExperimentalDetectionListener()
+        setupUserAgentAndVaultSettings()
         handleUIEvents()
 
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
@@ -198,16 +175,19 @@ class SettingsFragment : BaseFragment() {
         settingsViewModel.start()
 
         val coreCount = Runtime.getRuntime().availableProcessors()
-        val maxThreads = coreCount.coerceIn(1, ABSOLUTE_MAX_THREADS).toFloat()
+        val maxThreads = coreCount.coerceIn(1, ABSOLUTE_MAX_THREADS)
+        val sliderMax = maxThreads.coerceAtLeast(2).toFloat()
 
-        dataBinding.seekBarRegular.valueTo = maxThreads
-        dataBinding.seekBarM3u8.valueTo = maxThreads
+        dataBinding.seekBarRegular.valueTo = sliderMax
+        dataBinding.seekBarM3u8.valueTo = sliderMax
+        dataBinding.seekBarRegular.isEnabled = maxThreads > 1
+        dataBinding.seekBarM3u8.isEnabled = maxThreads > 1
 
         lastSavedRegularThreadsCount = settingsViewModel.regularThreadsCount.get()
         dataBinding.seekBarRegular.value =
-            lastSavedRegularThreadsCount.coerceIn(1, maxThreads.toInt()).toFloat()
+            lastSavedRegularThreadsCount.coerceIn(1, maxThreads).toFloat()
         dataBinding.seekBarM3u8.value =
-            settingsViewModel.m3u8ThreadsCount.get().coerceIn(1, maxThreads.toInt()).toFloat()
+            settingsViewModel.m3u8ThreadsCount.get().coerceIn(1, maxThreads).toFloat()
         dataBinding.seekBarAdsTreshold.value =
             settingsViewModel.videoDetectionTreshold.get().toFloat().coerceIn(0f, 52428800f)
     }
@@ -381,8 +361,8 @@ class SettingsFragment : BaseFragment() {
 
     private fun showDownloadWarningDialog(context: Context) {
         MaterialAlertDialogBuilder(context)
-            .setTitle("Download Warning")
-            .setMessage("Some downloads may be corrupted in multi-thread downloading, if you experience some issues, switch back to single thread download!")
+            .setTitle(R.string.download_warning_title)
+            .setMessage(R.string.download_warning_message)
             .setPositiveButton(R.string.ok) { dialog, _ ->
                 dialog.dismiss()
             }
@@ -533,6 +513,168 @@ class SettingsFragment : BaseFragment() {
                 )
             }
             lastObservedExperimentalDetection = isChecked
+        }
+    }
+
+    private fun setupUserAgentAndVaultSettings() {
+        settingsViewModel.userAgentPreset.observe(viewLifecycleOwner) { preset ->
+            updateUserAgentSummary(preset ?: UserAgentPreset.DEFAULT, settingsViewModel.customUserAgent.value ?: "")
+        }
+        settingsViewModel.customUserAgent.observe(viewLifecycleOwner) { custom ->
+            updateUserAgentSummary(settingsViewModel.userAgentPreset.value ?: UserAgentPreset.DEFAULT, custom ?: "")
+        }
+        dataBinding.layoutBrowserUserAgent.setOnClickListener {
+            showUserAgentSelectorDialog()
+        }
+
+        updatePrivateVaultSummary()
+        dataBinding.layoutPrivateVaultLock.setOnClickListener {
+            handlePrivateVaultSettingClick()
+        }
+        dataBinding.layoutCheckHaokeUpdate.setOnClickListener {
+            HaokeUpdateController.checkManually(mainActivity)
+        }
+    }
+
+    private fun updateUserAgentSummary(preset: UserAgentPreset, customUa: String) {
+        if (!isAdded) return
+        dataBinding.tvUserAgentSummary.text = when (preset) {
+            UserAgentPreset.DEFAULT -> getString(R.string.ua_preset_default)
+            UserAgentPreset.ANDROID_CHROME -> getString(R.string.ua_preset_android_chrome)
+            UserAgentPreset.IOS_SAFARI -> getString(R.string.ua_preset_ios_safari)
+            UserAgentPreset.DESKTOP_CHROME -> getString(R.string.ua_preset_desktop_chrome)
+            UserAgentPreset.CUSTOM -> {
+                if (customUa.isNotBlank()) customUa
+                else getString(R.string.ua_preset_custom)
+            }
+        }
+    }
+
+    private fun showUserAgentSelectorDialog() {
+        val ctx = context ?: return
+        val presets = arrayOf(
+            UserAgentPreset.DEFAULT,
+            UserAgentPreset.ANDROID_CHROME,
+            UserAgentPreset.IOS_SAFARI,
+            UserAgentPreset.DESKTOP_CHROME,
+            UserAgentPreset.CUSTOM
+        )
+        val labels = arrayOf(
+            getString(R.string.ua_preset_default),
+            getString(R.string.ua_preset_android_chrome),
+            getString(R.string.ua_preset_ios_safari),
+            getString(R.string.ua_preset_desktop_chrome),
+            getString(R.string.ua_preset_custom)
+        )
+        val currentIdx = presets.indexOf(settingsViewModel.userAgentPreset.value ?: UserAgentPreset.DEFAULT)
+            .coerceAtLeast(0)
+
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.settings_browser_ua_title)
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+                val chosen = presets[which]
+                dialog.dismiss()
+                if (chosen == UserAgentPreset.CUSTOM) {
+                    showCustomUserAgentInputDialog()
+                } else {
+                    settingsViewModel.setUserAgentConfig(chosen)
+                    Toast.makeText(ctx, R.string.settings_browser_ua_saved, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(R.string.all_text_cancel, null)
+            .show()
+    }
+
+    private fun showCustomUserAgentInputDialog() {
+        val ctx = context ?: return
+        val density = ctx.resources.displayMetrics.density
+        val pad = (16 * density).toInt()
+        val container = android.widget.LinearLayout(ctx).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding(pad, (8 * density).toInt(), pad, 0)
+        }
+        val til = com.google.android.material.textfield.TextInputLayout(ctx).apply {
+            hint = getString(R.string.settings_browser_ua_custom_hint)
+            boxBackgroundMode = com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE
+        }
+        val et = com.google.android.material.textfield.TextInputEditText(til.context).apply {
+            setText(settingsViewModel.customUserAgent.value ?: "")
+            maxLines = 4
+        }
+        til.addView(et)
+        container.addView(til)
+
+        MaterialAlertDialogBuilder(ctx)
+            .setTitle(R.string.ua_preset_custom)
+            .setView(container)
+            .setPositiveButton(R.string.ok) { dialog, _ ->
+                val input = et.text?.toString()?.trim() ?: ""
+                if (input.isNotEmpty()) {
+                    settingsViewModel.setUserAgentConfig(UserAgentPreset.CUSTOM, input)
+                    Toast.makeText(ctx, R.string.settings_browser_ua_saved, Toast.LENGTH_SHORT).show()
+                    dialog.dismiss()
+                } else {
+                    Toast.makeText(ctx, R.string.settings_browser_ua_empty, Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton(R.string.all_text_cancel, null)
+            .show()
+    }
+
+    private fun updatePrivateVaultSummary() {
+        if (!isAdded) return
+        dataBinding.tvPrivateVaultStatus.text = getString(
+            if (privateVaultManager.isLockEnabled()) R.string.private_vault_status_on
+            else R.string.private_vault_status_off
+        )
+    }
+
+    private fun handlePrivateVaultSettingClick() {
+        val ctx = context ?: return
+        if (!privateVaultManager.isLockEnabled()) {
+            PrivateVaultDialogHelper.showSetPinDialog(ctx, privateVaultManager) {
+                updatePrivateVaultSummary()
+            }
+        } else {
+            val options = arrayOf(
+                getString(R.string.private_vault_change_pin),
+                getString(R.string.private_vault_disable_lock)
+            )
+            MaterialAlertDialogBuilder(ctx)
+                .setTitle(R.string.private_vault_lock_title)
+                .setItems(options) { dialog, which ->
+                    dialog.dismiss()
+                    when (which) {
+                        0 -> {
+                            PrivateVaultDialogHelper.showVerifyPinDialog(
+                                ctx,
+                                privateVaultManager,
+                                titleResId = R.string.private_vault_verify_current_pin
+                            ) {
+                                PrivateVaultDialogHelper.showSetPinDialog(ctx, privateVaultManager) {
+                                    updatePrivateVaultSummary()
+                                }
+                            }
+                        }
+                        1 -> {
+                            PrivateVaultDialogHelper.showVerifyPinDialog(
+                                ctx,
+                                privateVaultManager,
+                                titleResId = R.string.private_vault_verify_current_pin
+                            ) {
+                                privateVaultManager.disableLock()
+                                updatePrivateVaultSummary()
+                                Toast.makeText(
+                                    ctx,
+                                    R.string.private_vault_disabled_toast,
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    }
+                }
+                .setNegativeButton(R.string.all_text_cancel, null)
+                .show()
         }
     }
 }
