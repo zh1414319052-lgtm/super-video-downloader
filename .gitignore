@@ -28,3 +28,4 @@ design/style_e/reference_home_style_e.jpg
 design/style_e/app_icon_concept.png
 design/style_e/icon_mask_preview.png
 
+design/**/*.lock
