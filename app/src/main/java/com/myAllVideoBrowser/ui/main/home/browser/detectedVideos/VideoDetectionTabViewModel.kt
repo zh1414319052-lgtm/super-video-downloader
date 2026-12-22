@@ -51,6 +51,38 @@ open class VideoDetectionTabViewModel @Inject constructor(
     companion object {
         private const val MAX_DETECTED_COUNT = 10
         private val REFRESH_BUTTON_STATE_DELAY = 30.milliseconds
+        private val CONTENT_RANGE_TOTAL_REGEX = Regex("""bytes\s+\d+-\d+/(\d+)""", RegexOption.IGNORE_CASE)
+
+        internal fun parseTotalLengthFromContentRange(contentRange: String?): Long {
+            if (contentRange.isNullOrBlank()) return -1L
+            val match = CONTENT_RANGE_TOTAL_REGEX.find(contentRange.trim()) ?: return -1L
+            return match.groupValues.getOrNull(1)?.toLongOrNull() ?: -1L
+        }
+
+        internal fun resolveEffectiveContentLength(contentLength: Long, contentRange: String?): Long {
+            val totalFromRange = parseTotalLengthFromContentRange(contentRange)
+            return maxOf(contentLength, totalFromRange)
+        }
+
+        internal fun isPlaceholderTitle(title: String?): Boolean {
+            val t = title?.trim().orEmpty()
+            if (t.isEmpty()) return true
+            if (t.equals("no_title", ignoreCase = true) || t.equals("no title", ignoreCase = true)) return true
+            if (t.startsWith("http://", ignoreCase = true) || t.startsWith("https://", ignoreCase = true)) return true
+            if (t.startsWith("about:", ignoreCase = true)) return true
+            return false
+        }
+
+        internal fun looksLikeMediaStreamByContentTypeOrUrl(contentType: String, url: String): Boolean {
+            if (contentType.contains("video", ignoreCase = true)) return true
+            if (contentType.contains("application/octet-stream", ignoreCase = true) || contentType.isBlank()) {
+                val cleanPath = url.substringBefore('?').lowercase()
+                if (cleanPath.endsWith(".mp4") || cleanPath.endsWith(".webm") || cleanPath.endsWith(".mkv") || cleanPath.endsWith(".mov")) {
+                    return true
+                }
+            }
+            return false
+        }
     }
 
     // key: videoInfo.id, value: format - string
@@ -665,6 +697,39 @@ open class VideoDetectionTabViewModel @Inject constructor(
         return null
     }
 
+    override fun updatePlaceholderTitles(realTitle: String?) {
+        val clean = realTitle?.trim().orEmpty()
+        if (isPlaceholderTitle(clean)) return
+        viewModelScope.launch(executorPusher) {
+            val current = _detectedVideosList.value ?: return@launch
+            var changed = false
+            val updatedIds = mutableSetOf<String>()
+            val updated = current.map { item ->
+                if (item.isRegularDownload && isPlaceholderTitle(item.title)) {
+                    changed = true
+                    updatedIds.add(item.id)
+                    item.copy(title = clean)
+                } else {
+                    item
+                }
+            }.toSet()
+            if (changed) {
+                _detectedVideosList.postValue(updated)
+                val existingTitles = _formatsTitles.value?.toMutableMap() ?: mutableMapOf()
+                var titleMapChanged = false
+                for (id in updatedIds) {
+                    if (isPlaceholderTitle(existingTitles[id])) {
+                        existingTitles[id] = clean
+                        titleMapChanged = true
+                    }
+                }
+                if (titleMapChanged) {
+                    _formatsTitles.postValue(existingTitles)
+                }
+            }
+        }
+    }
+
     fun propagateCheckJob(
         url: String,
         headersMap: Map<String, String>,
@@ -698,8 +763,11 @@ open class VideoDetectionTabViewModel @Inject constructor(
                 Request.Builder().url(finalUrlPair.first).headers(headers.toHeaders()).build()
 
             okHttpProxyClient.getProxyOkHttpClient().newCall(request).execute().use { response ->
-                val contentType = response.body.contentType().toString()
-                val contentLength = response.body.contentLength()
+                val contentType = response.body.contentType()?.toString() ?: response.header("Content-Type").orEmpty()
+                val contentLength = resolveEffectiveContentLength(
+                    response.body.contentLength(),
+                    response.header("Content-Range")
+                )
 
                 if (response.code == 403 || response.code == 401) {
                     DetectionLogger.log("REGULAR", "ERROR", url, "HTTP ${response.code}")
@@ -710,7 +778,7 @@ open class VideoDetectionTabViewModel @Inject constructor(
                 val isTikTok = url.contains(".tiktok.com/")
                 val isRegularStreamDetectionOn = settingsModel.isForceStreamDetection.get()
 
-                val isVideo = contentType.contains("video", true)
+                val isVideo = looksLikeMediaStreamByContentTypeOrUrl(contentType, finalUrlPair.first.toString())
                 val isAudio = contentType.contains("audio", true)
 
                 val tikTokThreshold = 1024 * 1024 / 3 // ~333KB
@@ -768,12 +836,15 @@ open class VideoDetectionTabViewModel @Inject constructor(
             DetectionLogger.log("REGULAR", "START", url)
             val request = Request.Builder().url(finalUrlPairEmpty.first).build()
             okHttpProxyClient.getProxyOkHttpClient().newCall(request).execute().use { response ->
-                val contentType = response.body.contentType().toString()
-                val contentLength = response.body.contentLength()
+                val contentType = response.body.contentType()?.toString() ?: response.header("Content-Type").orEmpty()
+                val contentLength = resolveEffectiveContentLength(
+                    response.body.contentLength(),
+                    response.header("Content-Range")
+                )
 
                 when {
-                    contentType.contains(
-                        "video", true
+                    looksLikeMediaStreamByContentTypeOrUrl(
+                        contentType, finalUrlPairEmpty.first.toString()
                     ) && isCheckOnVideo && contentLength > threshold.toLong() -> {
                         DetectionLogger.log("REGULAR", "SUCCESS", url)
                         setMediaInfoWrapperFromUrl(

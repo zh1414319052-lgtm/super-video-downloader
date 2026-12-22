@@ -147,8 +147,8 @@ android {
         applicationId = "com.myAllVideoBrowser"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 570
-        versionName = "0.9.2.2.2-haoke.3"
+        versionCode = 571
+        versionName = "0.9.2.2.2-haoke.4"
 
         if (isSingleAbiRequested) {
             splits {

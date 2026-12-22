@@ -8,8 +8,8 @@
   "upstream_commit": "053593a66c553c548bc32da52b3b883f037c2413",
   "license": "GPL-3.0-only",
   "delivery_stage": "formal",
-  "version_code": 570,
-  "version_name": "0.9.2.2.2-haoke.3",
+  "version_code": 571,
+  "version_name": "0.9.2.2.2-haoke.4",
   "signing_certificate_sha256": "2634cbd6f8e2b791b666fef1cde457f95662387ea292320c69f9a56dfc33dc01",
   "client_updater_built_in": true,
   "client_updater_protocol": "haoke-android-v1-ed25519",
@@ -45,5 +45,12 @@
     "Floating frosted-glass pill bottom navigation bar with smooth animated indigo-violet active capsule",
     "Zero Material 3 default lavender bleed across all popups, overflow menus, dialogs, and bottom sheets",
     "Built-in Haoke Android v1 Ed25519 signed update notification client bound to softwareId 5bf17fd7f443faef"
+  ],
+  "round_4_download_detection_fixes": [
+    "Fixed yt-dlp generic/html5 format selector bug: treat JSON null/unknown vcodec safely and add /<formatId>/best fallback so direct MP4 and HTML5 <video> pages download reliably",
+    "Fixed VideoUtils application/octet-stream magic-byte sniffer bug (previously read into discarded CharArray) to accurately identify HLS (#EXTM3U), DASH (<MPD), MP4 (ftyp), WebM/MKV, and FLV streams",
+    "Lowered default minimum video detection threshold from 5 MB to 512 KB and added HTTP 206 Content-Range total-size parsing so short videos on Weibo and other platforms are no longer dropped",
+    "Enabled cleartext HTTP support in AndroidManifest so sites redirecting to http:// mobile pages (e.g., AcFun PC links) or serving http:// CDN streams work smoothly while Haoke updater stays HTTPS-enforced",
+    "Wired WebChromeClient.onReceivedTitle and WebView onPageFinished to keep tab titles updated and upgrade placeholder URL titles on detected videos to real page titles"
   ]
 }

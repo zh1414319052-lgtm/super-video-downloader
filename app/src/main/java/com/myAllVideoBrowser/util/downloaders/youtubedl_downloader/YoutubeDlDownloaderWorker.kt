@@ -43,6 +43,34 @@ class YoutubeDlDownloaderWorker(appContext: Context, workerParams: WorkerParamet
         const val DOWNLOAD_FILENAME_KEY = "download_filename"
         const val IS_FINISHED_DOWNLOAD_ACTION_KEY = "action"
         private const val UPDATE_INTERVAL = 2000
+
+        internal fun isUnknownCodec(codec: String?): Boolean {
+            val c = codec?.trim()?.lowercase(Locale.ROOT).orEmpty()
+            return c.isEmpty() || c == "null" || c == "unknown"
+        }
+
+        internal fun isNoneCodec(codec: String?): Boolean {
+            return codec?.trim()?.equals("none", ignoreCase = true) == true
+        }
+
+        internal fun isAudioOnlyFormat(vFormat: VideoFormatEntity, isAudioOnlyExtract: Boolean): Boolean {
+            if (isAudioOnlyExtract) return true
+            val acodecKnown = !isUnknownCodec(vFormat.acodec) && !isNoneCodec(vFormat.acodec)
+            return isNoneCodec(vFormat.vcodec) && acodecKnown
+        }
+
+        internal fun buildFormatSelector(vFormat: VideoFormatEntity): String {
+            val fid = vFormat.formatId?.trim().orEmpty()
+            val hasKnownVideoCodec = !isUnknownCodec(vFormat.vcodec) && !isNoneCodec(vFormat.vcodec)
+            val explicitlyNoAudio = isNoneCodec(vFormat.acodec)
+            return when {
+                hasKnownVideoCodec && explicitlyNoAudio -> {
+                    if (fid.isNotEmpty()) "$fid+bestaudio/$fid/best" else "bestvideo+bestaudio/best"
+                }
+                fid.isNotEmpty() -> "$fid/best"
+                else -> "best"
+            }
+        }
     }
 
     private lateinit var tmpFile: File
@@ -434,20 +462,14 @@ class YoutubeDlDownloaderWorker(appContext: Context, workerParams: WorkerParamet
 
         val isAudioOnlyExtract =
             inputData.getBoolean(GenericDownloader.Constants.IS_AUDIO_ONLY_EXTRACT, false)
-        val isAudioOnly =
-            (vFormat.vcodec == "none" && vFormat.acodec != "none") || isAudioOnlyExtract
+        val isAudioOnly = isAudioOnlyFormat(vFormat, isAudioOnlyExtract)
 
         if (isAudioOnly) {
             request.addOption("--audio-quality", "0")
             request.addOption("--extract-audio")
             request.addOption("--audio-format", "mp3")
         } else {
-            val videoOnly = vFormat.vcodec != "none" && vFormat.acodec == "none"
-            if (videoOnly) {
-                request.addOption("-f", "${vFormat.formatId}+bestaudio")
-            } else {
-                request.addOption("-f", "${vFormat.formatId}")
-            }
+            request.addOption("-f", buildFormatSelector(vFormat))
 
             request.addOption("--recode-video", "mp4")
             request.addOption("--merge-output-format", "mp4")

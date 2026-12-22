@@ -107,9 +107,10 @@ class WebTabViewModel @Inject constructor(
     override fun stop() {
     }
 
-    fun finishPage(url: String) {
+    fun finishPage(url: String, title: String? = null) {
         setTabTextInput(url, true)
         setIsShowProgress(false)
+        updateReceivedTitle(title)
     }
 
     fun onStartPage(url: String, title: String?) {
@@ -117,6 +118,24 @@ class WebTabViewModel @Inject constructor(
         setIsShowProgress(true)
         setCurrentTitle(title ?: "no title")
         setTabUrl(url)
+    }
+
+    fun updateReceivedTitle(title: String?) {
+        val clean = title?.trim().orEmpty()
+        if (clean.isEmpty()) return
+        val isUrlLike = clean.startsWith("http://", ignoreCase = true) ||
+            clean.startsWith("https://", ignoreCase = true) ||
+            clean.startsWith("about:", ignoreCase = true)
+        val existing = _currentTitle.value?.trim().orEmpty()
+        val existingIsReal = existing.isNotEmpty() &&
+            !existing.equals("no title", ignoreCase = true) &&
+            !existing.equals("no_title", ignoreCase = true) &&
+            !existing.startsWith("http://", ignoreCase = true) &&
+            !existing.startsWith("https://", ignoreCase = true)
+        if (isUrlLike && existingIsReal) {
+            return
+        }
+        _currentTitle.postValue(CookieUtils.sanitizeUrlOrText(clean))
     }
 
     fun onUpdateVisitedHistory(url: String, title: String?, userAgent: String?) {

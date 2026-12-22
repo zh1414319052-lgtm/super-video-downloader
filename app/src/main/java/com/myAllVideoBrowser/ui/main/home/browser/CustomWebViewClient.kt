@@ -1079,7 +1079,11 @@ class CustomWebViewClient(
 
     override fun onPageFinished(view: WebView, url: String) {
         super.onPageFinished(view, url)
-        tabViewModel.finishPage(url)
+        val pageTitle = view.title?.trim()
+        tabViewModel.finishPage(url, pageTitle)
+        if (!pageTitle.isNullOrEmpty()) {
+            videoDetectionModel.updatePlaceholderTitles(pageTitle)
+        }
     }
 
     override fun onRenderProcessGone(

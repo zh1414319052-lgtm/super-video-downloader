@@ -215,7 +215,7 @@ class SharedPrefHelper @Inject constructor(
     }
 
     fun getVideoDetectionTreshold(): Int {
-        return sharedPreferences.getInt(VIDEO_DETECTION_TRESHOLD, 5 * 1024 * 1024)
+        return sharedPreferences.getInt(VIDEO_DETECTION_TRESHOLD, 512 * 1024)
     }
 
     fun setVideoDetectionTreshold(count: Int) {

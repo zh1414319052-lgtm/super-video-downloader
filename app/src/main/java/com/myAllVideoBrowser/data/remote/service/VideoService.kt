@@ -103,10 +103,10 @@ open class VideoServiceLocal(
 
             val json = JSONObject(jsonStr)
 
-            val videoTitle = json.optString("title", "no title")
+            val videoTitle = json.optCleanString("title", "no title")
             val videoDuration = json.optLong("duration", 0L)
-            val videoThumbnail = json.optString("thumbnail", "")
-            val videoExt = json.optString("ext", MP4_EXT)
+            val videoThumbnail = json.optCleanString("thumbnail", "")
+            val videoExt = json.optCleanString("ext", MP4_EXT)
             val isLiveStream = json.optBoolean("is_live")
 
             val formats = mutableListOf<VideoFormatEntity>()
@@ -117,27 +117,27 @@ open class VideoServiceLocal(
                     val f = formatsArray.getJSONObject(i)
 
                     // Extract localization (language)
-                    val lang = f.optString("language", "").replace("null", "")
-                    val formatNote = f.optString("format_note", "")
+                    val lang = f.optCleanString("language", "")
+                    val formatNote = f.optCleanString("format_note", "")
 
                     // Create localization label: "original [en]" or just "[en]"
                     val localizedNote = when {
-                        lang.isNotBlank() && !formatNote.isNullOrBlank() -> "$formatNote [$lang]"
+                        lang.isNotBlank() && formatNote.isNotBlank() -> "$formatNote [$lang]"
                         lang.isNotBlank() -> "[$lang]"
                         else -> formatNote
                     }
 
-                    val vcodec = f.optString("vcodec", "none")
-                    val acodec = f.optString("acodec", "none")
+                    val vcodec = f.optCleanString("vcodec", "")
+                    val acodec = f.optCleanString("acodec", "")
 
                     val entity = VideoFormatEntity(
-                        formatId = f.optString("format_id"),
-                        format = f.optString("format"),
+                        formatId = f.optCleanString("format_id", ""),
+                        format = f.optCleanString("format", ""),
                         formatNote = localizedNote,
-                        url = f.optString("url"),
-                        ext = f.optString("ext"),
-                        vcodec = vcodec,
-                        acodec = acodec,
+                        url = f.optCleanString("url", ""),
+                        ext = f.optCleanString("ext", videoExt),
+                        vcodec = vcodec.ifBlank { "unknown" },
+                        acodec = acodec.ifBlank { "unknown" },
                         width = f.optInt("width", 0),
                         height = f.optInt("height", 0),
                         fps = f.optInt("fps", 0),
@@ -146,7 +146,7 @@ open class VideoServiceLocal(
                         abr = f.optDouble("abr", 0.0).toInt(),
                         fileSize = f.optLong("filesize", 0L),
                         duration = videoDuration * 1000,
-                        manifestUrl = f.optString("manifest_url"),
+                        manifestUrl = f.optCleanString("manifest_url", ""),
                         httpHeaders = url.headers.toMap()
                     )
                     formats.add(entity)
@@ -188,6 +188,12 @@ open class VideoServiceLocal(
         } finally {
             tmpCookieFile.delete()
         }
+    }
+
+    private fun JSONObject.optCleanString(key: String, fallback: String): String {
+        if (!has(key) || isNull(key)) return fallback
+        val raw = optString(key, "").trim()
+        return if (raw.isEmpty() || raw.equals("null", ignoreCase = true)) fallback else raw
     }
 
     private fun attachProxyToRequest(request: YoutubeDLRequest, currentProxy: Proxy) {

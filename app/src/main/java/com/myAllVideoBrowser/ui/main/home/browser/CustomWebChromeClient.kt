@@ -28,7 +28,8 @@ class CustomWebChromeClient(
     private val pageTabProvider: PageTabProvider,
     private val dataBinding: FragmentWebTabBinding,
     private val appUtil: AppUtil,
-    private val mainActivity: MainActivity
+    private val mainActivity: MainActivity,
+    private val onTitleUpdated: ((String) -> Unit)? = null
 ) : WebChromeClient() {
 
     override fun onPermissionRequest(request: PermissionRequest?) {
@@ -85,6 +86,27 @@ class CustomWebChromeClient(
             Toast.makeText(view.context, R.string.webview_provider_unavailable, Toast.LENGTH_SHORT)
                 .show()
             return false
+        }
+    }
+
+    override fun onReceivedTitle(view: WebView?, title: String?) {
+        super.onReceivedTitle(view, title)
+        val clean = title?.trim().orEmpty()
+        if (clean.isEmpty()) return
+        tabViewModel.updateReceivedTitle(clean)
+        onTitleUpdated?.invoke(clean)
+        try {
+            val pageTab = pageTabProvider.getPageTab(tabViewModel.thisTabIndex.get())
+            val headers = pageTab.getHeaders() ?: emptyMap()
+            updateTabEvent.value = WebTab(
+                pageTab.getUrl(),
+                clean,
+                pageTab.getFavicon(),
+                headers,
+                view,
+                id = pageTab.id
+            )
+        } catch (_: Throwable) {
         }
     }
 

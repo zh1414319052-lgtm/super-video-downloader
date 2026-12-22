@@ -467,7 +467,9 @@ class WebTabFragment : BaseWebTabFragment() {
             fragmentWebTabBinding,
             appUtil,
             mainActivity
-        )
+        ) { realTitle ->
+            videoDetectionTabViewModel.updatePlaceholderTitles(realTitle)
+        }
 
         currentWebView.webChromeClient = chromeClient
         currentWebView.webViewClient = webViewClient

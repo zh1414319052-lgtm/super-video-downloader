@@ -29,4 +29,6 @@ interface IVideoDetector {
     fun hasCheckLoadingsRegular(): LiveData<Boolean>
 
     fun hasCheckLoadingsM3u8(): LiveData<Boolean>
+
+    fun updatePlaceholderTitles(realTitle: String?) {}
 }
